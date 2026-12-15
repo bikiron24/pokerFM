@@ -326,6 +326,9 @@ body.arriving .seat:not(.arrived) .av,body.arriving .seat:not(.arrived) .nm{opac
   .bank{--s:18px}
 }
 @media (max-width:560px) and (orientation:portrait){
+  :root{--cb:min(52px,12.8vw,calc((100dvh - 230px) * .092));--cm:min(68px,17vw,calc((100dvh - 230px) * .125))}
+  .me .hole{gap:5px}.me{gap:16px}
+  .table[data-n="7"],.table[data-n="8"]{--cb:min(44px,11vw,calc((100dvh - 230px) * .075))}
   .bot .av,.me .av{width:44px;height:44px}
   .av img.face{width:56px;height:56px;margin:-6px -6px -5px}
   .bot .av svg{width:44px;height:44px}
@@ -507,7 +510,7 @@ const POS8 = {
   port: [[50, 93], [12, 81], [9, 52], [13, 24], [50, 10], [87, 24], [91, 52], [88, 81]]
 };
 // on a tall phone the middle of each side is where the board sits, so 4 players sit higher
-const PORT_FIX = { 4: [[50, 93], [11, 32], [50, 11], [89, 32]], 7: [[50, 93], [12, 80], [8, 44], [16, 14], [84, 14], [92, 44], [88, 80]], 8: [[50, 93], [12, 80], [8, 47], [12, 19], [50, 5], [88, 19], [92, 47], [88, 80]] };
+const PORT_FIX = { 4: [[50, 93], [11, 32], [50, 11], [89, 32]], 7: [[50, 93], [12, 80], [8, 39], [16, 13], [84, 13], [92, 39], [88, 80]], 8: [[50, 93], [12, 80], [8, 41], [12, 16], [50, 5], [88, 16], [92, 41], [88, 80]] };
 const PICK = { 2: [0, 4], 3: [0, 3, 5], 4: [0, 2, 4, 6], 5: [0, 1, 3, 5, 7], 7: [0, 1, 2, 3, 5, 6, 7], 8: [0, 1, 2, 3, 4, 5, 6, 7] };
 let POS = POS6;
 function posFor(n) { if (n === 6) return POS6; const k = PICK[n] || PICK[8]; return { land: k.map(i => POS8.land[i]), port: PORT_FIX[n] || k.map(i => POS8.port[i]) }; }
@@ -557,7 +560,7 @@ function flyTo(el, to, opts) {
 /* ---------- table ---------- */
 function buildTable(n = 6) {
   seats.forEach(x => x.remove()); bets.forEach(x => x.remove()); seats.length = bets.length = banks.length = 0;
-  POS = posFor(n);
+  POS = posFor(n); $("table").dataset.n = n;
   for (let i = 0; i < n; i++) {
     const s = document.createElement('div');
     s.className = 'seat ' + (i === 0 ? 'me' : 'bot' + (POS.land[i][0] > 50 ? ' left' : ''));
