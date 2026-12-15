@@ -648,7 +648,7 @@ async function flipMine() {
   await Promise.all(backs.map((old, r) => (async () => {
     await sleep(r * 120);
     await anim(old, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-    const el = cardEl(g.players[0].hole[r]); h.replaceChild(el, old);
+    const el = cardEl(g.players[0].hole[r]); h.replaceChild(el, old); sfx('flip', { rate: 1 + r * .06 });
     await anim(el, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 260 });
   })()));
   renderHand();
@@ -672,7 +672,7 @@ async function revealBoard(cards) {
   for (let n = 0; n < cards.length; n++) {
     const old = b.querySelector('.down, .slot');
     const el = cardEl(cards[n]);
-    sfx('deal', { rate: 1.12 });
+    sfx('flip', { rate: .96 + n * .04 });
     if (old && old.classList.contains('down')) {
       await anim(old, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
       b.replaceChild(el, old);
@@ -697,7 +697,7 @@ async function flipBots(ids) {
     const h = seats[id].querySelector('.hole');
     if (h.classList.contains('shown')) continue;
     await anim(h, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 140, easing: 'ease-in', fill: 'none' });
-    h.innerHTML = ''; h.classList.add('shown'); sfx('deal', { rate: 1.1, vol: .8 });
+    h.innerHTML = ''; h.classList.add('shown'); sfx('flip', { vol: .8 });
     g.players[id].hole.forEach(c => h.appendChild(cardEl(c)));
     await anim(h, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 200, easing: 'ease-out' });
   }
@@ -737,7 +737,7 @@ function raiseVal() { return snapRaise(+$('slider').value); }
 let lastRaiseV = 0;
 function syncRaise() {
   const L = g.legal(0), v = raiseVal(); $('slider').value = v;
-  if (v !== lastRaiseV) { lastRaiseV = v; buzz(v >= L.maxTo ? 25 : 4); }
+  if (v !== lastRaiseV) { lastRaiseV = v; buzz(v >= L.maxTo ? 25 : 4); sfx('tick', { rate: .9 + Math.min(.5, (v - L.minTo) / Math.max(1, L.maxTo - L.minTo) * .5) }); }
   $('amt').textContent = fmt(v);
   $('bRaise').textContent = (v >= L.maxTo ? 'All in ' : (L.isBet ? 'Bet ' : 'Raise ')) + fmt(v);
 }
@@ -1244,7 +1244,7 @@ async function playHand() {
       g.act(i, a);
     }
     showTag(i); renderAll(); if (faceCtl[i]) faceCtl[i].nod();
-    { const t = (g.players[i].last || {}).type; sfx(t === 'fold' ? 'fold' : t === 'check' ? 'check' : t === 'allin' ? 'allin' : 'chips'); }
+    { const t = (g.players[i].last || {}).type; sfx(t === 'fold' ? 'fold' : t === 'check' ? 'check' : t === 'allin' ? 'allin' : t === 'raise' || t === 'bet' ? 'raise' : 'chips'); }
     if (g.players[i].folded && i !== 0) await anim(seats[i].querySelector('.hole'), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 300, fill: 'forwards' });
     await wait(200);
   }
@@ -1255,13 +1255,16 @@ async function playHand() {
   const R = g.result;
   setRound(R.showdown ? 'Showdown' : 'Hand over', R.showdown ? 'Best hand wins' : 'Everyone else folded');
   if (R.showdown) {
+    sfx('reveal'); await wait(250);
     await flipBots(R.shown);
     highlightWinners(R);
     await wait(700);
   }
   const iWon = R.pots.some(p => p.winners.includes(0) && !(p.refund && R.pots.length > 1));
   if (iWon) buzz([30, 60, 30, 60, 70]);
-  sfx.at(iWon ? 'win' : 'rake', 250);
+  const myPot = R.awards[0] || 0, wasIn = !g.players[0].folded && !g.players[0].out;
+  sfx.at(iWon ? (myPot >= 20 * g.bb ? 'bigwin' : 'win') : 'rake', 250);
+  if (!iWon && wasIn && R.showdown) sfx.at('lose', 700);
   // award
   $('potN').textContent = fmt(g.pot()); $('potS').innerHTML = chips(g.pot());
   $('pot').classList.remove('empty');
@@ -1349,9 +1352,9 @@ const buzz = (() => {
     } catch (e) {}
   };
 })();
-document.addEventListener('pointerdown', e => { if (e.target.closest('button,.hole.peek')) { buzz(8); sfx('tap'); } }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest('button,.hole.peek') && !e.target.closest('#pgrid')) { buzz(8); sfx('tap'); } }, true);
 function pickFace(n) {
-  buzz(12);
+  buzz(12); sfx('pick');
   const clash = AV.indexOf(n, 1);
   if (clash > 0) { AV[clash] = AV[0]; }
   AV[0] = n; store.set('av', n); paintFaces();
@@ -1500,7 +1503,7 @@ function guideNow() {
   else idx = cards[0].r === cards[1].r ? 1 : 0;
   rows[9 - idx].classList.add('now');
 }
-function openGuide(v) { const gd = $('guide'); if (gd.classList.contains('pinned')) return; gd.classList.toggle('open', v); }
+function openGuide(v) { const gd = $('guide'); if (gd.classList.contains('pinned')) return; if (gd.classList.contains('open') !== !!v) sfx('whoosh', { vol: .7, rate: v ? 1.05 : .95 }); gd.classList.toggle('open', v); }
 function setPin(v) {
   const gd = $('guide'); store.set('pin', v);
   $('gPin').setAttribute('aria-pressed', v);
@@ -1516,11 +1519,12 @@ if (store.get('pin', false) && matchMedia('(min-width:761px)').matches) setPin(t
 function guideIntro() {
   const gd = $('guide'), bk = $('gBack');
   if (gd.classList.contains('pinned')) return Promise.resolve();
-  gd.classList.add('first'); bk.classList.add('on');
+  gd.classList.add('first'); bk.classList.add('on'); sfx('whoosh', { vol: .6 });
   anim(gd, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.94)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }], { duration: 500 });
   [...gd.querySelectorAll('.grow')].forEach((r, n) => anim(r, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: 150 + n * 60, duration: 420 }));
   return new Promise(res => {
     $('gOk').onclick = async () => {
+      sfx('whoosh', { rate: .9 });
       const a = gd.getBoundingClientRect(), b = $('bookBtn').getBoundingClientRect();
       const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
       // fold away: the content fades, then the white card shrinks and morphs into the round book button
@@ -1548,7 +1552,7 @@ $('play').onclick = async () => {
   const pick = document.querySelector('#modes:not([hidden]) .mface img') || document.querySelector('#pgrid button.on img') || document.querySelector('#pgrid button img');
   const from = pick.getBoundingClientRect();
   document.body.classList.add('arriving');
-  const fly = document.createElement('img'); fly.src = avSrc(AV[0]); fly.className = 'flyface';
+  const fly = document.createElement('img'); fly.src = avSrc(AV[0]); fly.className = 'flyface'; sfx('whoosh');
   Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
   document.body.appendChild(fly); pick.style.visibility = 'hidden';
   anim(ibox, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
@@ -1574,7 +1578,7 @@ $('play').onclick = async () => {
   }, k * 110));
   await wait(order.length * 110 + 500);
   document.body.classList.remove('arriving'); seats.forEach(x => x.classList.remove('arrived'));
-  loop();
+  sfx('start'); loop();
 };
 </script>
 <script src="vendor/peerjs.min.js"></script>

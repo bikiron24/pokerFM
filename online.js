@@ -95,7 +95,7 @@ body.online .top .mark{visibility:hidden}
   if (joinCode) { $('codeIn').value = joinCode; $('mJoin').classList.add('dark'); $('mBots').classList.remove('dark'); }
   $('play').onclick = () => {
     $('modes').querySelector('.mface img').src = avSrc(AV[0]);
-    show('modes'); err('');
+    show('modes'); err(''); sfx('whoosh', { vol: .6 });
     anim($('modes'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 });
   };
   $('mBack').onclick = () => { show('pick0'); };
@@ -145,7 +145,7 @@ body.online .top .mark{visibility:hidden}
     $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start';
   }
   function enterLobby() {
-    document.body.classList.add('online'); show('lobby'); busy(false);
+    document.body.classList.add('online'); show('lobby'); busy(false); sfx('whoosh', { vol: .6 });
     anim($('lobby'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 });
     history.replaceState(null, '', location.pathname + '?join=' + S.code + (qs.get('peer') ? '&peer=' + qs.get('peer') : ''));
   }
@@ -294,13 +294,13 @@ body.online .top .mark{visibility:hidden}
       intro.classList.add('gone');
       const order = Array.from({ length: N }, (_, i) => i);
       order.forEach((i, k) => setTimeout(() => {
-        seats[i].classList.add('arrived'); sfx('tap', { vol: .7, rate: 1 + k * .06 });
+        seats[i].classList.add('arrived'); sfx('pick', { vol: .6, rate: 1 + k * .05 });
         anim(seats[i].querySelector('.av'), [{ opacity: 0, transform: 'scale(.3) translateY(10px)' }, { opacity: 1, transform: 'scale(1.1)', offset: .65 }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' });
         anim(seats[i].querySelector('.nm'), [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 120 });
       }, 200 + k * 110));
       await sleep(200 + N * 110 + 600);
       document.body.classList.remove('arriving'); seats.forEach(x => x.classList.remove('arrived'));
-      loop();
+      sfx('start'); loop();
     }, 240);
   }
   const X = { r: 0, s: 'x' };
@@ -369,7 +369,7 @@ body.online .top .mark{visibility:hidden}
   function gameEnd() {
     const w = g.players.findIndex(p => p.stack > 0);
     endScreen(w === 0 ? 'You win' : (w > 0 ? NAMES[w] + ' wins' : 'Game over'), 'Everyone else ran out of chips.');
-    if (w === 0) { sfx('win'); buzz([30, 60, 30, 60, 70]); }
+    if (w === 0) { sfx('bigwin'); buzz([30, 60, 30, 60, 70]); } else sfx('lose');
   }
   function endScreen(title, sub) {
     $('pTitle').textContent = title; $('pResume').textContent = 'Back to start'; $('pResume').onclick = () => leave();
@@ -379,7 +379,7 @@ body.online .top .mark{visibility:hidden}
 
   /* ---------- chat ---------- */
   const chatOpen = () => $('chat').classList.contains('on');
-  $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
+  $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); sfx('whoosh', { vol: .4, rate: on ? 1.1 : .95 }); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
   $('cClose').onclick = () => $('chat').classList.remove('on');
   document.addEventListener('pointerdown', e => { if (chatOpen() && !$('chat').contains(e.target) && !$('chatBtn').contains(e.target)) $('chat').classList.remove('on'); });
   $('cForm').onsubmit = e => {

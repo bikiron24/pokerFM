@@ -5,7 +5,7 @@
 - **Play with bots.** A guided first hand explains chips, the dealer, blinds and every move.
 - **Play with friends.** Host a table and share the 6-letter code or invite link. Up to 8 players, and you can fill empty seats with bots.
 - **Group chat.** Messages also pop up as bubbles over each player's face.
-- **Sound and haptics.** Sound effects were made with ElevenLabs. Phones buzz on your turn and when you win.
+- **Sound and haptics.** 21 sound effects made with ElevenLabs (deal, flip, chips, raise, all-in, showdown, win, big win and more). Phones buzz on your turn and when you win.
 
 ## How online play works
 
