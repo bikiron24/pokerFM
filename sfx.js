@@ -7,12 +7,12 @@
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
     NAMES.forEach(n => fetch('sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
   }
-  ['pointerdown', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
   function blip(n) {
     const f = { win: [523, 659, 784], allin: [196, 262, 330], chat: [880], join: [587, 784] }[n] || [440];
     f.forEach((hz, k) => {

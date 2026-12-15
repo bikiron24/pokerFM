@@ -60,7 +60,7 @@ body.online .top .mark{visibility:hidden}
 .cm.sys{justify-content:center}
 .cm.sys div{background:none;color:#8a8a92;font-size:13px;font-weight:700;padding:2px;text-align:center}
 #cForm{display:flex;gap:8px;padding:10px 12px 12px;margin:0}
-#cForm .field{height:46px;text-align:left;font-size:15px;padding:0 18px}
+#cForm .field{height:46px;text-align:left;font-size:16px;padding:0 18px}
 #cForm .pill{height:46px;min-width:0;padding:0 18px;font-size:15px}
 @media (max-width:760px){#chat{left:0;right:0;width:auto;top:auto;bottom:0;height:min(70dvh,520px);border-radius:28px 28px 0 0;transform:translateY(105%)}#chat.on{transform:none}}
 .say{color:var(--ink);text-align:left;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#fff;border-radius:18px;padding:7px 12px;font-size:14px;font-weight:700;max-width:180px;width:max-content;box-shadow:0 8px 24px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);z-index:9;pointer-events:none;overflow-wrap:anywhere;animation:say .35s cubic-bezier(.2,.9,.25,1)}
@@ -79,7 +79,8 @@ body.online .top .mark{visibility:hidden}
   const qs = new URLSearchParams(location.search);
   const peerOpts = (() => { const q = qs.get('peer'); if (!q) return { debug: 0 }; const [host, port] = q.split(':'); return { host, port: +port || 9000, path: '/', secure: false, debug: 0, config: { iceServers: [] } }; })();
   const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
-  const cleanFace = n => Math.max(0, Math.min(79, n | 0));
+  const cleanPlayers = a => (Array.isArray(a) ? a : []).slice(0, 8).map(p => ({ name: cleanName(p && p.name), face: cleanFace(p && p.face), bot: !!(p && p.bot) }));
+  const cleanFace = n => typeof n === 'string' ? (FACE_RE.test(n) ? n : 22) : Math.max(0, Math.min(79, n | 0));
   const cleanText = s => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 200);
   const cleanAct = a => { a = a || {}; const type = ['fold', 'check', 'call', 'raise'].includes(a.type) ? a.type : 'fold'; return type === 'raise' ? { type, to: Math.round(+a.to || 0) } : { type }; };
   const newCode = () => Array.from({ length: 6 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
@@ -162,7 +163,7 @@ body.online .top .mark{visibility:hidden}
     if (!window.Peer) return noOnline();
     busy(true, 'Opening a table…');
     S.isHost = true; S.code = newCode();
-    S.roster = [{ name, face: AV[0], kind: 'me' }];
+    S.roster = [{ name, face: myFace(), kind: 'me' }];
     const peer = new Peer('pokerfm-' + S.code, peerOpts); S.peer = peer;
     const giveUp = setTimeout(() => { if (!peer.open) { peer.destroy(); noOnline(); } }, 15000);
     peer.on('open', () => {
@@ -247,7 +248,7 @@ body.online .top .mark{visibility:hidden}
     peer.on('open', () => {
       const conn = peer.connect('pokerfm-' + code, { reliable: true, serialization: 'json' }); S.conn = conn;
       conn.on('open', () => {
-        opened = true; clearTimeout(giveUp); S.hostSeen = Date.now(); conn.send({ t: 'hello', name, face: AV[0] });
+        opened = true; clearTimeout(giveUp); S.hostSeen = Date.now(); conn.send({ t: 'hello', name, face: myFace() });
         setInterval(() => { if (conn.open) conn.send({ t: 'ping' }); if (Date.now() - S.hostSeen > 12000) hostGone(); }, 2500);
       });
       conn.on('data', guestData);
@@ -262,11 +263,11 @@ body.online .top .mark{visibility:hidden}
     if (m.t === 'bye') return hostGone();
     if (m.t === 'deny') { busy(false); err(m.why === 'full' ? 'That table is full (8 players)' : 'That game has already started'); S.denied = true; return; }
     if (m.t === 'lobby') {
-      const first = !S.roster.length; S.roster = m.players; S.you = m.you;
+      const first = !S.roster.length; S.roster = cleanPlayers(m.players); S.you = m.you;
       if (first) { enterLobby(); sfx('join'); } else if (m.pop != null && m.pop !== S.you) sfx('join', { vol: .7 });
       renderLobby(first ? S.you : m.pop); return;
     }
-    if (m.t === 'start') { S.started = true; S.roster = m.players; S.you = m.you; begin(m.players); return; }
+    if (m.t === 'start') { S.started = true; S.roster = cleanPlayers(m.players); S.you = m.you; begin(S.roster); return; }
     if (m.t === 'chat') { chatIn(m); return; }
     // game stream: hand / street / act / over, used strictly in order
     const w = S.waiters.shift(); if (w) w(m); else S.q.push(m);
@@ -386,12 +387,12 @@ body.online .top .mark{visibility:hidden}
     e.preventDefault(); const text = cleanText($('cIn').value); if (!text) return; $('cIn').value = '';
     if (S.isHost) chatOut(0, text); else if (S.conn && S.conn.open) S.conn.send({ t: 'chat', text });
   };
-  function chatOut(k, text) { const p = S.roster[k]; const m = { t: 'chat', seat: k, name: p.name, face: p.face, text }; broadcast(m); chatIn(m); }
+  function chatOut(k, text) { const p = S.roster[k]; const m = { t: 'chat', seat: k, name: p.name, text }; broadcast(m); chatIn(m); }
   function chatSys(text) { if (S.isHost) broadcast({ t: 'chat', sys: true, text }); addLine({ sys: true, text }); }
   function chatIn(m) {
     if (m.sys) return addLine({ sys: true, text: cleanText(m.text) });
     const mine = m.seat === S.you;
-    addLine({ me: mine, name: cleanName(m.name), face: cleanFace(m.face), text: cleanText(m.text) });
+    addLine({ me: mine, name: cleanName(m.name), face: cleanFace((S.roster[m.seat] || {}).face ?? 22), text: cleanText(m.text) });
     if (!mine) { sfx('chat'); if (!chatOpen()) $('chatBtn').classList.add('unread'); }
     bubble(m.seat, cleanText(m.text));
   }

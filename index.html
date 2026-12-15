@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>Poker FM by Bikiron</title>
 <link rel="icon" href="av/a22.webp">
 <meta name="claude:search" content="A minimal Texas Hold'em poker game on a plain white table: you play against five bots at a six-seat table with a dealer button, blinds, betting rounds and side pots. A first-run walkthrough shows short tips you can tap to ask follow-up questions, and you can pause any hand to ask questions about what is happening.">
@@ -14,7 +15,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Satoshi,ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid rgba(11,11,12,.22);outline-offset:3px}
-#app{height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr) auto;transition:margin-right .5s var(--ease)}
+#app{height:100dvh;padding-top:env(safe-area-inset-top);display:grid;grid-template-rows:64px minmax(0,1fr) auto;transition:margin-right .5s var(--ease)}
 body.pinned #app{margin-right:340px}
 /* hand guide */
 .bookbtn{position:fixed;right:20px;bottom:24px;z-index:25;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12);display:grid;place-items:center;transition:transform .35s var(--spring),opacity .3s,box-shadow .2s}
@@ -294,6 +295,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .mres button:hover{transform:scale(1.15)}
 .mres button img{width:52px;height:52px}
 .mres .me1{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.mres button.on{box-shadow:0 0 0 1.5px rgba(17,17,20,.22)}
+.mres .mine{width:64px;height:64px}.mres .mine img{width:72px;height:72px}
+.mres .mine.new{animation:pop .6s var(--spring)}
+.mbtn.busy span::after{content:'';display:inline-block;width:12px;height:12px;margin-left:8px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .pgrid button{position:absolute;left:0;top:0;width:var(--fs,64px);height:var(--fs,64px);margin:calc(var(--fs,64px) / -2) 0 0 calc(var(--fs,64px) / -2);border-radius:50%;display:grid;place-items:center;transform:translate(var(--x),var(--y)) scale(var(--k));transition:box-shadow .2s,background .2s,opacity .2s;will-change:transform}
 .pgrid.ease button{transition:transform .45s var(--ease),opacity .45s var(--ease),box-shadow .2s,background .2s}
 .pgrid button img{width:calc(var(--fs,64px) - 4px);height:calc(var(--fs,64px) - 4px);pointer-events:none;transition:transform .3s var(--spring)}
@@ -313,11 +319,27 @@ body.arriving .seat:not(.arrived) .av,body.arriving .seat:not(.arrived) .nm{opac
 .ibox h1{margin:0;font-size:56px;font-weight:900;letter-spacing:-.05em;line-height:1}
 .over h2{font-size:40px}
 @media (orientation:portrait){
-  .table{width:min(94cqw,calc((100dvh - 240px)*.64));aspect-ratio:.64}
-  .felt{inset:9% 15%}
+  .table{--tw:min(100cqw,560px);width:var(--tw);height:min(calc(100dvh - 196px - env(safe-area-inset-top)),calc(var(--tw) / .56));aspect-ratio:auto}
+  .felt{inset:8% 15%}
   :root{--cb:min(33px,8.4vw)}
   .board{gap:5px}
   .bank{--s:18px}
+}
+@media (max-width:560px) and (orientation:portrait){
+  .bot .av,.me .av{width:44px;height:44px}
+  .av img.face{width:56px;height:56px;margin:-6px -6px -5px}
+  .bot .av svg{width:44px;height:44px}
+  .nm{font-size:13px}.seat{gap:1px}
+  .bot .hole{left:calc(100% + 6px)}.bot.left .hole{right:calc(100% + 6px)}
+  .seat .bank{top:36px;left:calc(100% + 3px)}.seat.bot.left .bank,.seat.north .bank{right:calc(100% + 3px)}.seat.north .bank{top:18px}
+}
+button,a,.hole,input[type=range]{touch-action:manipulation}
+@media (pointer:coarse){
+  .presets button{height:44px;border-radius:22px}
+  .mbtn{height:44px;border-radius:22px}
+  .tip .ok,.ghead .icon,.toggle{position:relative}
+  .tip .ok::after,.ghead .icon::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+  .toggle{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -477,7 +499,7 @@ const STYLES = [null, { loose: .35, aggro: .6 }, { loose: .7, aggro: .3 }, { loo
 const START = 1000, SB = 5, BB = 10;
 const POS6 = {
   land: [[50, 90], [9, 73], [9, 27], [50, 15], [91, 27], [91, 73]],
-  port: [[50, 93], [11, 72], [11, 30], [50, 11], [89, 30], [89, 72]]
+  port: [[50, 93], [9, 73], [9, 30], [50, 8], [91, 30], [91, 73]]
 };
 // eight spots clockwise from you at the bottom; smaller tables use a spread-out subset
 const POS8 = {
@@ -770,12 +792,18 @@ const hideHint = () => hint.classList.remove('on');
   b.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); return; } hideHint(); }, true);
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-$('bFold').onclick = () => finishTurn({ type: 'fold' });
-$('bCall').onclick = () => finishTurn({ type: 'call' });
+// your own Fold / Check / Call / Raise sound plays the instant you tap, not after the table catches up
+let pressedAt = 0;
+const actSfx = t => sfx(t === 'fold' ? 'fold' : t === 'check' ? 'check' : t === 'allin' ? 'allin' : t === 'raise' || t === 'bet' ? 'raise' : 'chips', t === 'call' ? { vol: 1.2 } : undefined);
+const pressSfx = a => { if (!pending || !g) return; const L = g.legal(0), me = g.players[0];
+  const t = a.type === 'fold' ? 'fold' : a.type === 'call' ? (L.canCheck ? 'check' : L.toCall >= me.stack ? 'allin' : 'call') : (a.to >= L.maxTo ? 'allin' : 'raise');
+  actSfx(t); pressedAt = performance.now(); };
+$('bFold').onclick = () => { pressSfx({ type: 'fold' }); finishTurn({ type: 'fold' }); };
+$('bCall').onclick = () => { pressSfx({ type: 'call' }); finishTurn({ type: 'call' }); };
 $('bRaise').onclick = () => {
   if (!pending) return;
   if (!armed) { armed = true; $('raise').classList.add('on'); $('bRaise').classList.add('armed'); syncRaise(); return; }
-  finishTurn({ type: 'raise', to: raiseVal() });
+  const to = raiseVal(); pressSfx({ type: 'raise', to }); finishTurn({ type: 'raise', to });
 };
 $('slider').oninput = syncRaise;
 document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
@@ -1244,7 +1272,7 @@ async function playHand() {
       g.act(i, a);
     }
     showTag(i); renderAll(); if (faceCtl[i]) faceCtl[i].nod();
-    { const t = (g.players[i].last || {}).type; sfx(t === 'fold' ? 'fold' : t === 'check' ? 'check' : t === 'allin' ? 'allin' : t === 'raise' || t === 'bet' ? 'raise' : 'chips'); }
+    if (i !== 0 || performance.now() - pressedAt > 2500) actSfx((g.players[i].last || {}).type);
     if (g.players[i].folded && i !== 0) await anim(seats[i].querySelector('.hole'), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 300, fill: 'forwards' });
     await wait(200);
   }
@@ -1337,14 +1365,19 @@ buildTable(); resetBoard(); renderAll();
 // start from an empty table: no numbers, no chips, no cards
 seats.forEach(x => { x.querySelector('.st').textContent = ''; x.classList.remove('turn'); }); $('board').style.opacity = 0;
 // Faces come from the avatar sheet; you pick yours on the start screen
-let AV = [store.get('av', 22), 10, 8, 11, 3, 26];
-const avSrc = n => 'av/a' + String(n).padStart(2, '0') + '.webp';
+/* your own avatar (made from a photo) is face 80; it travels to other players as a small image */
+const FACE_RE = /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]{100,60000}$/;
+let MYFACE = store.get('myface', null); if (typeof MYFACE !== 'string' || !FACE_RE.test(MYFACE)) MYFACE = null;
+let AV = [store.get('av', 22), 10, 8, 11, 3, 26]; if (AV[0] === 80 && !MYFACE || typeof AV[0] !== 'number') AV[0] = 22;
+const avSrc = n => n === 80 ? (MYFACE || 'av/a22.webp') : typeof n === 'string' ? (FACE_RE.test(n) ? n : 'av/a22.webp') : 'av/a' + String(Math.max(0, Math.min(79, n | 0))).padStart(2, '0') + '.webp';
+const myFace = () => AV[0] === 80 && MYFACE ? MYFACE : AV[0];
 function paintFaces() { seats.forEach((s, i) => { s.querySelector('.av').innerHTML = '<img class="face" src="' + avSrc(AV[i]) + '" alt="" draggable="false">'; }); }
 /* haptics: vibrate where supported (Android); iOS 18+ gets a tick from a hidden switch */
 const buzz = (() => {
   let sw = null;
   return p => {
     try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       if (navigator.vibrate) { navigator.vibrate(p); return; }
       if (!sw) { const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; l.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(l); sw = l; }
       const n = Array.isArray(p) ? Math.ceil(p.length / 2) : 1;
@@ -1352,20 +1385,20 @@ const buzz = (() => {
     } catch (e) {}
   };
 })();
-document.addEventListener('pointerdown', e => { if (e.target.closest('button,.hole.peek') && !e.target.closest('#pgrid')) { buzz(8); sfx('tap'); } }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest('button,.hole.peek') && !e.target.closest('#pgrid')) { buzz(8); if (!e.target.closest('#bFold,#bCall,#bRaise.armed')) sfx('tap'); } }, true);
 function pickFace(n) {
   buzz(12); sfx('pick');
   const clash = AV.indexOf(n, 1);
   if (clash > 0) { AV[clash] = AV[0]; }
   AV[0] = n; store.set('av', n); paintFaces();
-  document.querySelectorAll('#pgrid button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  document.querySelectorAll('#pgrid button,#mres button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
 }
 let pickerFocus = () => {};
 /* face picker: a round honeycomb like a watch's app grid; big in the middle, smaller toward the edge, drag to move */
 (function buildPicker() {
   // an endless honeycomb: the 80 faces repeat as a 10 x 8 tile in every direction, so dragging never hits an edge
   const grid = $('pgrid'), COLS = 10, ROWS = 8; let STEP = 66, H = STEP * .866, lastR = 0;
-  const order = [...Array(80).keys()]; const cur = AV[0]; order.splice(order.indexOf(cur), 1); order.unshift(cur);
+  const order = [...Array(80).keys()]; const cur = AV[0] < 80 ? AV[0] : 22; order.splice(order.indexOf(cur), 1); order.unshift(cur);
   const mod = (a, m) => ((a % m) + m) % m;
   const cellXY = (c, r) => [STEP * (c + (mod(r, 2) ? .5 : 0)), H * r];
   const live = new Map();
@@ -1436,38 +1469,105 @@ let pickerFocus = () => {};
 })();
 /* match my photo: Claude looks at a photo and the numbered face sheet, and suggests the 3 closest faces */
 (async function setupMatch() {
-  const s = await ensureSampler(); if (!s) return;
-  let lim = null; try { lim = await s.limits(); } catch (e) {}
-  if (!lim || !lim.images) return;
-  $('match').hidden = false;
-  const btn = $('matchBtn'), inp = $('matchIn'), out = $('mres');
-  btn.onclick = () => inp.click();
-  const shrink = file => new Promise((res, rej) => {
-    const img = new Image(); img.onload = () => { const k = Math.min(1, 640 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', .86); };
+  const box = $('match'), btn = $('matchBtn'), inp = $('matchIn'), out = $('mres'), lab = btn.querySelector('span');
+  const s = await ensureSampler(); let lim = null;
+  if (s) { try { lim = await s.limits(); } catch (e) {} }
+  const shrink = (file, max, type, q) => new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); type === 'url' ? res(c.toDataURL('image/jpeg', q)) : c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', q); };
     img.onerror = rej; img.src = URL.createObjectURL(file);
   });
-  inp.onchange = async () => {
-    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
-    btn.classList.add('busy'); btn.querySelector('span').textContent = 'Finding your look…'; out.textContent = '';
-    try {
-      const photo = await shrink(f), sheet = await (await fetch('av/sheet.jpg')).blob();
-      const prompt = 'Image 1 is a photo of a person. Image 2 is a grid of 80 cartoon faces, numbered 1 to 80 (the number is under each face, 10 per row). '
-        + 'Pick the 3 faces that look most like the person: skin tone first, then hair colour and style, glasses, headwear, facial hair, and overall vibe. '
-        + 'Reply with JSON only: {"picks":[{"n":number,"why":"at most 5 words"}]}, best match first. If image 1 has no person, reply {"picks":[]}.';
-      const v = await s.json(prompt, { images: [photo, sheet], cache: false });
-      const picks = ((v && v.picks) || []).map(x => ({ n: Math.round(+x.n) - 1, why: String(x.why || '') })).filter(x => x.n >= 0 && x.n < 80).slice(0, 3);
-      out.innerHTML = '';
-      if (!picks.length) { out.textContent = 'Couldn\'t find a face in that photo. Try a clear selfie.'; }
-      else {
-        const me = document.createElement('img'); me.className = 'me1'; me.alt = ''; me.src = URL.createObjectURL(photo); out.appendChild(me);
-        const arrow = document.createElement('span'); arrow.textContent = '→'; out.appendChild(arrow);
-        picks.forEach(pk => { const b = document.createElement('button'); b.type = 'button'; b.title = pk.why; b.setAttribute('aria-label', 'Face ' + (pk.n + 1) + ': ' + pk.why); b.innerHTML = '<img src="' + avSrc(pk.n) + '" alt="">'; b.onclick = () => { pickFace(pk.n); pickerFocus(pk.n); }; out.appendChild(b); });
-        pickFace(picks[0].n); pickerFocus(picks[0].n);
-      }
-    } catch (e) {
-      out.textContent = e && e.code === 'not_granted' ? 'Matching needs your OK. Allow it and try again.' : e && e.code === 'rate_limited' ? 'Busy right now. Try again in a moment.' : 'Couldn\'t match that photo. Try another one.';
-    } finally { btn.classList.remove('busy'); btn.querySelector('span').textContent = 'Match my photo'; }
-  };
+  btn.onclick = () => inp.click();
+  if (s && lim && lim.images) return claudeMatch();
+  makeMine();
+
+  /* Make my avatar: the photo goes once to our relay, which asks an image model to draw you in the same 3D style */
+  function makeMine() {
+    const API = 'https://mamwfijtdktxhisjfoku.supabase.co/functions/v1/avatar';
+    box.hidden = false; btn.title = 'Draws you as a new face in this style. Your photo is sent once to make it and is not kept.';
+    const idle = () => { lab.textContent = MYFACE ? 'New avatar from a photo' : 'Make my avatar'; };
+    const showMine = fresh => {
+      out.innerHTML = ''; if (!MYFACE) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mine' + (fresh ? ' new' : '') + (AV[0] === 80 ? ' on' : ''); b.dataset.n = 80;
+      b.setAttribute('aria-label', 'Your avatar'); const im = new Image(); im.src = MYFACE; im.alt = ''; im.draggable = false; b.appendChild(im);
+      b.onclick = () => pickFace(80); out.appendChild(b);
+    };
+    idle(); showMine();
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      btn.classList.add('busy'); lab.textContent = 'Drawing you'; const note = document.createElement('span'); note.textContent = 'Takes about 30 seconds'; out.innerHTML = ''; out.appendChild(note);
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 180000);
+      try {
+        const photo = await shrink(f, 1024, 'url', .88);
+        const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photo }), signal: ac.signal });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.img) throw Object.assign(new Error(j.error || 'busy'), { code: j.error || 'busy' });
+        MYFACE = await tidy(j.img, j.transparent); store.set('myface', MYFACE);
+        showMine(true); pickFace(80); sfx('reveal');
+      } catch (e) {
+        const c = e && e.code;
+        note.textContent = c === 'limit' ? 'That\'s 3 for today. Try again tomorrow.' : c === 'not_set_up' ? 'The avatar maker isn\'t switched on yet.' : c === 'safety' || c === 'bad_photo' ? 'Couldn\'t use that photo. Try a clear selfie.' : 'Couldn\'t draw it right now. Try again.';
+        if (MYFACE) { const keep = out.firstChild; showMine(); out.prepend(keep); }
+      } finally { clearTimeout(t); btn.classList.remove('busy'); idle(); }
+    };
+  }
+  // cut the face out (if the model gave a plain background), crop it square and keep a small copy
+  function tidy(src, transparent) {
+    return new Promise((res, rej) => {
+      const img = new Image(); img.onload = () => {
+        const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+        const d = x.getImageData(0, 0, W, H), p = d.data;
+        if (!transparent || p[3] > 250) {
+          // flood from the edges through near-white pixels, fading the soft rim
+          const seen = new Uint8Array(W * H), q = [];
+          const light = i => { const r = p[i * 4], g = p[i * 4 + 1], b = p[i * 4 + 2]; return Math.min(r, g, b) > 214 && Math.max(r, g, b) - Math.min(r, g, b) < 26; };
+          for (let i = 0; i < W; i++) q.push(i, (H - 1) * W + i); for (let j = 0; j < H; j++) q.push(j * W, j * W + W - 1);
+          while (q.length) {
+            const i = q.pop(); if (seen[i] || !light(i)) continue; seen[i] = 1;
+            const m = Math.min(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]); p[i * 4 + 3] = m > 244 ? 0 : Math.round((244 - m) / 30 * 255);
+            const xx = i % W; if (xx > 0) q.push(i - 1); if (xx < W - 1) q.push(i + 1); if (i >= W) q.push(i - W); if (i < W * (H - 1)) q.push(i + W);
+          }
+          x.putImageData(d, 0, 0);
+        }
+        let x0 = W, y0 = H, x1 = 0, y1 = 0;
+        for (let j = 0; j < H; j += 2) for (let i = 0; i < W; i += 2) if (p[(j * W + i) * 4 + 3] > 24) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+        if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
+        const side = Math.max(x1 - x0, y1 - y0) * 1.04, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const enc = n => { const o = document.createElement('canvas'); o.width = o.height = n; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, cx - side / 2, cy - side / 2, side, side, 0, 0, n, n); return o.toDataURL('image/webp', .84); };
+        let u = enc(224); if (!u.startsWith('data:image/webp')) u = enc(120);   // Safari can't write webp: a smaller png instead
+        if (!FACE_RE.test(u)) u = enc(96);
+        FACE_RE.test(u) ? res(u) : rej(new Error('size'));
+      };
+      img.onerror = rej; img.src = src;
+    });
+  }
+
+  /* inside Claude: Claude looks at the photo and the numbered face sheet, and suggests the 3 closest faces */
+  function claudeMatch() {
+    box.hidden = false;
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      btn.classList.add('busy'); lab.textContent = 'Finding your look…'; out.textContent = '';
+      try {
+        const photo = await shrink(f, 640, 'blob', .86), sheet = await (await fetch('av/sheet.jpg')).blob();
+        const prompt = 'Image 1 is a photo of a person. Image 2 is a grid of 80 cartoon faces, numbered 1 to 80 (the number is under each face, 10 per row). '
+          + 'Pick the 3 faces that look most like the person: skin tone first, then hair colour and style, glasses, headwear, facial hair, and overall vibe. '
+          + 'Reply with JSON only: {"picks":[{"n":number,"why":"at most 5 words"}]}, best match first. If image 1 has no person, reply {"picks":[]}.';
+        const v = await s.json(prompt, { images: [photo, sheet], cache: false });
+        const picks = ((v && v.picks) || []).map(x => ({ n: Math.round(+x.n) - 1, why: String(x.why || '') })).filter(x => x.n >= 0 && x.n < 80).slice(0, 3);
+        out.innerHTML = '';
+        if (!picks.length) { out.textContent = 'Couldn\'t find a face in that photo. Try a clear selfie.'; }
+        else {
+          const me = document.createElement('img'); me.className = 'me1'; me.alt = ''; me.src = URL.createObjectURL(photo); out.appendChild(me);
+          const arrow = document.createElement('span'); arrow.textContent = '→'; out.appendChild(arrow);
+          picks.forEach(pk => { const b = document.createElement('button'); b.type = 'button'; b.title = pk.why; b.setAttribute('aria-label', 'Face ' + (pk.n + 1) + ': ' + pk.why); b.innerHTML = '<img src="' + avSrc(pk.n) + '" alt="">'; b.onclick = () => { pickFace(pk.n); pickerFocus(pk.n); }; out.appendChild(b); });
+          pickFace(picks[0].n); pickerFocus(picks[0].n);
+        }
+      } catch (e) {
+        out.textContent = e && e.code === 'not_granted' ? 'Matching needs your OK. Allow it and try again.' : e && e.code === 'rate_limited' ? 'Busy right now. Try again in a moment.' : 'Couldn\'t match that photo. Try another one.';
+      } finally { btn.classList.remove('busy'); lab.textContent = 'Match my photo'; }
+    };
+  }
 })();
 /* ---------- hand guide ---------- */
 const GUIDE = [
@@ -1549,7 +1649,7 @@ function guideIntro() {
 $('play').onclick = async () => {
   if ($('play').disabled) return; $('play').disabled = true;
   const intro = $('intro'), ibox = intro.querySelector('.ibox:not([hidden])');
-  const pick = document.querySelector('#modes:not([hidden]) .mface img') || document.querySelector('#pgrid button.on img') || document.querySelector('#pgrid button img');
+  const pick = document.querySelector('#modes:not([hidden]) .mface img') || document.querySelector('#mres button.on img') || document.querySelector('#pgrid button.on img') || document.querySelector('#pgrid button img');
   const from = pick.getBoundingClientRect();
   document.body.classList.add('arriving');
   const fly = document.createElement('img'); fly.src = avSrc(AV[0]); fly.className = 'flyface'; sfx('whoosh');
