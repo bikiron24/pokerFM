@@ -1,8 +1,8 @@
 /* Poker FM sound effects: short clips made with ElevenLabs, played through WebAudio.
    Clips load after the first tap (browsers block sound until then). Missing clips fall back to a tiny synth blip. */
 (function (root) {
-  const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'tap', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick'];
-  const VOL = { deal: .55, shuffle: .7, chips: .6, rake: .6, check: .7, fold: .45, turn: .55, tap: .25, win: .7, chat: .5, join: .55, allin: .75, pick: .55, whoosh: .45, flip: .6, raise: .7, reveal: .6, lose: .5, bigwin: .75, start: .6, tick: .3 };
+  const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'tap', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell'];
+  const VOL = { deal: .55, shuffle: .7, chips: .6, rake: .6, check: .7, fold: .45, turn: .55, tap: .25, win: .7, chat: .5, join: .55, allin: .75, pick: .55, whoosh: .45, flip: .6, raise: .7, reveal: .6, lose: .5, bigwin: .75, start: .6, tick: .3, bell: .75 };
   let ctx = null, master = null, on = true;
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}

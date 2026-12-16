@@ -9,7 +9,7 @@
 .mface{width:112px;height:112px;margin-bottom:8px;border-radius:50%;display:grid;place-items:center}
 .mface img{width:132px;height:132px;pointer-events:none}
 .field{height:54px;border-radius:27px;background:var(--soft);border:0;padding:0 22px;font:inherit;font-weight:800;font-size:17px;color:var(--ink);outline:none;width:100%;text-align:center;transition:box-shadow .2s}
-.field:focus{box-shadow:0 0 0 1.5px rgba(0,0,0,.2)}
+.field:focus{box-shadow:0 0 0 1.5px rgba(0,0,0,.12)}
 .field::placeholder{color:#9a9aa2;font-weight:700}
 .mbtns{display:flex;flex-direction:column;gap:10px;width:100%}
 .mbtns .pill{width:100%}
@@ -18,6 +18,17 @@
 .joinrow .field::placeholder{letter-spacing:0;text-transform:none}
 .joinrow .pill{width:auto;min-width:0;flex:0 0 112px}
 .merr{min-height:20px;margin:0;font-size:14px;font-weight:700;color:#c0332b;text-align:center}
+.merr.soft{color:#8a8a92}
+.knocks{display:flex;flex-direction:column;gap:8px;width:100%}
+.knock{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border-radius:999px;background:#f4f4f6;animation:knock .5s cubic-bezier(.2,.9,.25,1)}
+.knock .c{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.knock img{width:54px;height:54px;pointer-events:none}
+.knock .t{flex:1;min-width:0;text-align:left;line-height:1.2}
+.knock .t b{display:block;font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.knock .t span{font-size:12px;font-weight:700;color:#8a8a92}
+.knock button{height:44px;padding:0 16px;border-radius:22px;font-weight:900;font-size:14px;background:#fff;flex:none}
+.knock button.in{background:var(--ink);color:#fff}
+@keyframes knock{0%{opacity:0;transform:translateY(-8px) scale(.96)}60%{transform:rotate(-1deg)}80%{transform:rotate(1deg)}}
 #lobby{gap:26px;width:min(560px,92vw)}
 .lcode{display:flex;flex-direction:column;align-items:center;gap:10px}
 .lcode .pill{margin-top:6px}
@@ -43,6 +54,18 @@
 body.online #chatBtn{display:grid}
 body.online .top .mark{visibility:hidden}
 #chatBtn svg{width:20px;height:20px}
+#micBtn{position:fixed;top:12px;left:68px;z-index:72;display:none}
+body.online #micBtn{display:grid}
+#micBtn svg{width:20px;height:20px}
+#micBtn .x{display:none}#micBtn.off .x{display:block}
+#micBtn.live{background:var(--ink);color:#fff}
+#micBtn.live.talking{box-shadow:0 0 0 2px rgba(52,199,89,.55)}
+.seat .av{transition:box-shadow .15s}
+.seat.talking .av,.ls.talking .c{box-shadow:0 0 0 2.5px rgba(52,199,89,.6)}
+.seat .hush{position:absolute;right:-4px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:2}
+.seat .hush svg{width:12px;height:12px}
+.seat.hushed .hush{display:grid}
+body.online .seat.human .av{cursor:pointer}
 #chatBtn i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff385c;box-shadow:0 0 0 2px var(--soft);transform:scale(0);transition:transform .3s var(--spring)}
 #chatBtn.unread i{transform:scale(1)}
 #chat{position:fixed;z-index:74;top:70px;left:16px;width:min(340px,calc(100vw - 32px));height:min(460px,calc(100dvh - 200px));background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(-8px) scale(.97);transform-origin:20px 0;pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--spring)}
@@ -69,7 +92,7 @@ body.online .top .mark{visibility:hidden}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   document.body.insertAdjacentHTML('beforeend', `
-<button class="icon" id="chatBtn" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11.5C4 7.4 7.6 4.5 12 4.5s8 2.9 8 7-3.6 7-8 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.4C4.8 14.9 4 13.3 4 11.5z"/></svg><i></i></button>
+<button class="icon off" id="micBtn" aria-label="Turn on your mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/><path class="x" d="M4 4l16 16"/></svg></button><button class="icon" id="chatBtn" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11.5C4 7.4 7.6 4.5 12 4.5s8 2.9 8 7-3.6 7-8 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.4C4.8 14.9 4 13.3 4 11.5z"/></svg><i></i></button>
 <aside id="chat" aria-label="Chat"><div class="chd"><h3>Chat</h3><button class="icon" id="cClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div id="cList"></div><form id="cForm"><input class="field" id="cIn" maxlength="200" placeholder="Say something" autocomplete="off"><button class="pill dark">Send</button></form></aside>`);
 
   const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -79,7 +102,8 @@ body.online .top .mark{visibility:hidden}
   const qs = new URLSearchParams(location.search);
   const peerOpts = (() => { const q = qs.get('peer'); if (!q) return { debug: 0 }; const [host, port] = q.split(':'); return { host, port: +port || 9000, path: '/', secure: false, debug: 0, config: { iceServers: [] } }; })();
   const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
-  const cleanPlayers = a => (Array.isArray(a) ? a : []).slice(0, 8).map(p => ({ name: cleanName(p && p.name), face: cleanFace(p && p.face), bot: !!(p && p.bot) }));
+  const cleanPid = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : null;
+  const cleanPlayers = a => (Array.isArray(a) ? a : []).slice(0, 8).map(p => ({ name: cleanName(p && p.name), face: cleanFace(p && p.face), bot: !!(p && p.bot), pid: cleanPid(p && p.pid) }));
   const cleanFace = n => typeof n === 'string' ? (FACE_RE.test(n) ? n : 22) : Math.max(0, Math.min(79, n | 0));
   const cleanText = s => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 200);
   const cleanAct = a => { a = a || {}; const type = ['fold', 'check', 'call', 'raise'].includes(a.type) ? a.type : 'fold'; return type === 'raise' ? { type, to: Math.round(+a.to || 0) } : { type }; };
@@ -90,7 +114,7 @@ body.online .top .mark{visibility:hidden}
   /* ---------- start screens ---------- */
   const playBots = $('play').onclick;
   const show = id => ['pick0', 'modes', 'lobby'].forEach(k => { const el = k === 'pick0' ? $('intro').querySelector('.ibox') : $(k); el.hidden = k !== id; });
-  const err = t => { $('merr').textContent = t || ''; };
+  const err = (t, soft) => { $('merr').textContent = t || ''; $('merr').classList.toggle('soft', !!soft); };
   $('nameIn').value = store.get('name', '');
   const joinCode = (qs.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (joinCode) { $('codeIn').value = joinCode; $('mJoin').classList.add('dark'); $('mBots').classList.remove('dark'); }
@@ -114,7 +138,7 @@ body.online .top .mark{visibility:hidden}
   $('pLeave').onclick = () => leave();
   addEventListener('pagehide', () => { try { if (S.isHost) broadcast({ t: 'bye' }); else if (S.conn && S.conn.open) S.conn.send({ t: 'bye' }); } catch (e) {} });
   function leave() { try { if (S.isHost) broadcast({ t: 'bye' }); else if (S.conn && S.conn.open) S.conn.send({ t: 'bye' }); } catch (e) {} try { if (S.peer) S.peer.destroy(); } catch (e) {} location.href = location.pathname; }
-  function busy(on, text) { ['mHost', 'mJoin', 'mBots'].forEach(id => { $(id).disabled = on; }); err(text || ''); }
+  function busy(on, text) { ['mHost', 'mJoin', 'mBots'].forEach(id => { $(id).disabled = on; }); err(text || '', on); }
   function noOnline(e) {
     busy(false);
     const t = e && e.type;
@@ -122,7 +146,7 @@ body.online .top .mark{visibility:hidden}
   }
 
   /* ---------- shared state ---------- */
-  const S = { peer: null, code: '', isHost: false, roster: [], you: 0, started: false, conn: null, q: [], waiters: [], pend: {}, chatN: 0 };
+  const S = { peer: null, code: '', isHost: false, roster: [], you: 0, started: false, conn: null, q: [], waiters: [], knocks: [], pend: {}, arm: {}, early: {}, seq: 0, gen: 0, playGen: 0, skip: false, chatN: 0 };
   const glob = l => (l + S.you) % S.roster.length;      // my seat index -> table seat
   const loc = gi => ((gi - S.you) % S.roster.length + S.roster.length) % S.roster.length;
 
@@ -142,8 +166,8 @@ body.online .top .mark{visibility:hidden}
       }
       box.appendChild(d);
     }
-    $('lAct').hidden = !S.isHost; $('lStart').disabled = S.roster.length < 2; $('lBot').disabled = S.roster.length >= MAX;
-    $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start';
+    $('lAct').hidden = $('lSkip').hidden = !S.isHost; $('lSkip').setAttribute('aria-checked', !!S.skip); $('lStart').disabled = S.roster.length < 2; $('lBot').disabled = S.roster.length >= MAX;
+    $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start' + (S.skip ? '' : ' · with the tutorial');
   }
   function enterLobby() {
     document.body.classList.add('online'); show('lobby'); busy(false); sfx('whoosh', { vol: .6 });
@@ -164,17 +188,13 @@ body.online .top .mark{visibility:hidden}
     busy(true, 'Opening a table…');
     S.isHost = true; S.code = newCode();
     S.roster = [{ name, face: myFace(), kind: 'me' }];
-    const peer = new Peer('pokerfm-' + S.code, peerOpts); S.peer = peer;
+    const peer = new Peer('pokerfm-' + S.code, peerOpts); S.peer = peer; S.vpeer = peer; voiceListen(peer);
     const giveUp = setTimeout(() => { if (!peer.open) { peer.destroy(); noOnline(); } }, 15000);
-    peer.on('open', () => {
-      clearTimeout(giveUp); enterLobby(); renderLobby();
-      // heartbeat: a closed tab doesn't always say goodbye
-      setInterval(() => {
-        broadcast({ t: 'ping' });
-        S.roster.filter(p => p.kind === 'guest' && Date.now() - p.seen > 10000).forEach(p => hostLost(p.conn));
-      }, 2500);
-    });
+    peer.on('open', () => { clearTimeout(giveUp); enterLobby(); renderLobby(); hostBeat(); });
     peer.on('error', e => { if (!S.started && !peer.open) { clearTimeout(giveUp); if (e.type === 'unavailable-id') { peer.destroy(); host(name); } else noOnline(e); } });
+    hostListen(peer);
+  }
+  function hostListen(peer) {
     peer.on('connection', conn => {
       conn.on('data', m => hostData(conn, m));
       conn.on('close', () => hostLost(conn));
@@ -182,11 +202,23 @@ body.online .top .mark{visibility:hidden}
     });
     peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   }
+  // heartbeat: a closed tab doesn't always say goodbye
+  function hostBeat() {
+    if (S.beat) return;
+    S.beat = setInterval(() => {
+      if (!S.isHost) return;
+      broadcast({ t: 'ping' });
+      S.roster.filter(p => p.kind === 'guest' && p.conn && Date.now() - p.seen > 10000).forEach(p => hostLost(p.conn));
+      S.knocks.filter(w => Date.now() - w.seen > 10000).forEach(w => hostLost(w.conn));
+      S.knocks.forEach(w => sendTo(w, { t: 'ping' }));
+    }, 2500);
+  }
   const guests = () => S.roster.filter(p => p.kind === 'guest' && p.conn && p.conn.open);
   const sendTo = (p, m) => { try { if (p.conn && p.conn.open) p.conn.send(m); } catch (e) {} };
   const broadcast = m => guests().forEach(p => sendTo(p, m));
-  const pub = () => S.roster.map(p => ({ name: p.name, face: p.face, bot: p.kind === 'bot' }));
-  function hostLobby(popIdx) { S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'lobby', players: pub(), you: k, pop: popIdx }); }); renderLobby(popIdx); }
+  const pub = () => S.roster.map(p => ({ name: p.name, face: p.face, bot: p.kind === 'bot', pid: p.kind === 'me' ? S.vpeer && S.vpeer.id : p.kind === 'guest' && p.conn ? p.conn.peer : p.pid || null }));
+  function hostLobby(popIdx) { setTimeout(voiceSync, 0); S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'lobby', players: pub(), you: k, pop: popIdx, skip: !!S.skip }); }); renderLobby(popIdx); }
+  $('lSkip').onclick = () => { if (!S.isHost || S.started) return; S.skip = !S.skip; hostLobby(); };
   function hostData(conn, m) {
     if (!m || typeof m !== 'object') return;
     const k = S.roster.findIndex(p => p.conn === conn);
@@ -194,25 +226,63 @@ body.online .top .mark{visibility:hidden}
       if (k >= 0) return;
       if (S.started) { conn.send({ t: 'deny', why: 'started' }); return setTimeout(() => conn.close(), 300); }
       if (S.roster.length >= MAX) { conn.send({ t: 'deny', why: 'full' }); return setTimeout(() => conn.close(), 300); }
-      let name = cleanName(m.name) || 'Player';
-      const taken = new Set(S.roster.map(p => p.name.toLowerCase()));
-      for (let n = 2; taken.has(name.toLowerCase()); n++) name = cleanName(m.name).slice(0, 12) + ' ' + n;
-      S.roster.push({ name, face: cleanFace(m.face), kind: 'guest', conn, chat: [], seen: Date.now() });
-      hostLobby(S.roster.length - 1); sfx('join'); buzz(12);
-      chatSys(name + ' joined');
+      if (S.knocks.some(w => w.conn === conn) || S.knocks.length >= 12) return;
+      // waiting room: the host lets each person in
+      S.knocks.push({ name: cleanName(m.name) || 'Player', face: cleanFace(m.face), conn, seen: Date.now() });
+      conn.send({ t: 'wait' }); renderKnocks(); sfx('bell'); buzz([20, 120, 20]);
+      return;
+    }
+    const kw = S.knocks.findIndex(w => w.conn === conn);
+    if (kw >= 0) { S.knocks[kw].seen = Date.now(); if (m.t === 'bye') { S.knocks.splice(kw, 1); renderKnocks(); } return; }
+    if (m.t === 'rejoin') {
+      const j = m.k | 0, p = S.roster[j];
+      if (k >= 0 || !p || p.kind !== 'guest' || p.conn || m.gen !== S.gen || cleanName(m.name) !== p.name) { try { conn.close(); } catch (e) {} return; }
+      p.conn = conn; p.seen = Date.now(); if (S.onRejoin) S.onRejoin();
       return;
     }
     if (k < 0) return;
     S.roster[k].seen = Date.now();
     if (m.t === 'bye') { hostLost(conn); try { conn.close(); } catch (e) {} return; }
-    if (m.t === 'act') { const f = S.pend[k]; if (f) f(cleanAct(m.a)); return; }
+    if (m.t === 'act' || m.t === 'myturn') {
+      if (m.n !== S.seq) { if (m.n > S.seq) S.early[k] = { n: m.n, a: m.t === 'act' ? cleanAct(m.a) : (S.early[k] || {}).a }; return; }  // stale, or ahead of the host
+      if (m.t === 'act') { const f = S.pend[k]; if (f) f(cleanAct(m.a)); else S.early[k] = { n: m.n, a: cleanAct(m.a) }; }
+      else { const f = S.arm[k]; if (f) f(); else S.early[k] = S.early[k] || { n: m.n }; }
+      return;
+    }
     if (m.t === 'chat') {
       const p = S.roster[k], now = Date.now(); p.chat = (p.chat || []).filter(t => now - t < 5000);
       if (p.chat.length >= 5) return; p.chat.push(now);
       const text = cleanText(m.text); if (text) chatOut(k, text);
     }
   }
+  function letIn(w, yes) {
+    const i = S.knocks.indexOf(w); if (i < 0) return; S.knocks.splice(i, 1); renderKnocks();
+    if (!yes || S.started || S.roster.length >= MAX || !w.conn.open) { try { w.conn.send({ t: 'deny', why: S.roster.length >= MAX ? 'full' : S.started ? 'started' : 'declined' }); } catch (e) {} setTimeout(() => { try { w.conn.close(); } catch (e) {} }, 300); return; }
+    let name = w.name;
+    const taken = new Set(S.roster.map(p => p.name.toLowerCase()));
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = w.name.slice(0, 12) + ' ' + n;
+    S.roster.push({ name, face: w.face, kind: 'guest', conn: w.conn, chat: [], seen: Date.now() });
+    hostLobby(S.roster.length - 1); sfx('join'); buzz(12);
+    chatSys(name + ' joined');
+  }
+  function renderKnocks() {
+    let box = $('knocks');
+    if (!box) { box = document.createElement('div'); box.id = 'knocks'; box.className = 'knocks'; $('lSeats').before(box); }
+    const have = new Set([...box.children].map(d => d._w));
+    [...box.children].forEach(d => { if (!S.knocks.includes(d._w)) d.remove(); });
+    S.knocks.forEach(w => {
+      if (have.has(w)) return;
+      const d = document.createElement('div'); d.className = 'knock'; d._w = w;
+      d.innerHTML = '<div class="c"></div><div class="t"><b></b><span>wants to join</span></div><button class="no">Not now</button><button class="in">Let in</button>';
+      const img = new Image(); img.src = avSrc(w.face); img.alt = ''; d.firstChild.appendChild(img);
+      d.querySelector('b').textContent = w.name;
+      d.querySelector('.in').onclick = () => letIn(w, true); d.querySelector('.no').onclick = () => letIn(w, false);
+      box.appendChild(d);
+    });
+    box.hidden = !S.knocks.length;
+  }
   function hostLost(conn) {
+    const kw = S.knocks.findIndex(w => w.conn === conn); if (kw >= 0) { S.knocks.splice(kw, 1); renderKnocks(); return; }
     const k = S.roster.findIndex(p => p.conn === conn); if (k < 0) return;
     const p = S.roster[k];
     if (!S.started) { S.roster.splice(k, 1); hostLobby(); chatSys(p.name + ' left'); return; }
@@ -220,6 +290,7 @@ body.online .top .mark{visibility:hidden}
     p.kind = 'bot'; p.left = true; p.conn = null;
     try { conn && conn.close(); } catch (e) {}
     chatSys(p.name + ' left. A bot plays for them.');
+    broadcast({ t: 'left', k });
     if (S.pend[k]) S.pend[k](null);
   }
   $('lBot').onclick = () => {
@@ -231,8 +302,8 @@ body.online .top .mark{visibility:hidden}
   };
   $('lStart').onclick = () => {
     if (S.roster.length < 2 || S.started) return;
-    S.started = true;
-    S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'start', players: pub(), you: k }); });
+    S.started = true; S.knocks.slice().forEach(w => letIn(w, false));
+    S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'start', players: pub(), you: k, skip: !!S.skip }); });
     S.you = 0; begin(pub());
   };
 
@@ -240,8 +311,8 @@ body.online .top .mark{visibility:hidden}
   function join(name, code) {
     if (!window.Peer) return noOnline();
     busy(true, 'Finding the table…');
-    S.isHost = false; S.code = code;
-    const peer = new Peer(peerOpts); S.peer = peer;
+    S.isHost = false; S.code = code; S.denied = false; S.gone = false;
+    const peer = new Peer(peerOpts); S.peer = peer; S.vpeer = peer; voiceListen(peer);
     let opened = false;
     const giveUp = setTimeout(() => { if (!opened) { peer.destroy(); noOnline(); } }, 15000);
     peer.on('error', e => { if (!opened) { clearTimeout(giveUp); peer.destroy(); noOnline(e); } });
@@ -249,11 +320,11 @@ body.online .top .mark{visibility:hidden}
       const conn = peer.connect('pokerfm-' + code, { reliable: true, serialization: 'json' }); S.conn = conn;
       conn.on('open', () => {
         opened = true; clearTimeout(giveUp); S.hostSeen = Date.now(); conn.send({ t: 'hello', name, face: myFace() });
-        setInterval(() => { if (conn.open) conn.send({ t: 'ping' }); if (Date.now() - S.hostSeen > 12000) hostGone(); }, 2500);
+        setInterval(() => { if (S.isHost || S.moving) return; if (S.conn && S.conn.open) S.conn.send({ t: 'ping' }); if (Date.now() - S.hostSeen > 12000) hostGone(); }, 2500);
       });
       conn.on('data', guestData);
-      conn.on('close', hostGone);
-      conn.on('error', hostGone);
+      conn.on('close', () => { if (S.conn === conn) hostGone(); });
+      conn.on('error', () => { if (S.conn === conn) hostGone(); });
     });
   }
   function guestData(m) {
@@ -261,23 +332,90 @@ body.online .top .mark{visibility:hidden}
     S.hostSeen = Date.now();
     if (m.t === 'ping') return;
     if (m.t === 'bye') return hostGone();
-    if (m.t === 'deny') { busy(false); err(m.why === 'full' ? 'That table is full (8 players)' : 'That game has already started'); S.denied = true; return; }
+    if (m.t === 'wait') { busy(true, 'Knocking… waiting for the host to let you in'); return; }
+    if (m.t === 'deny') { busy(false); err(m.why === 'full' ? 'That table is full (8 players)' : m.why === 'declined' ? 'The host didn\'t let you in this time' : 'That game has already started'); S.denied = true; return; }
     if (m.t === 'lobby') {
-      const first = !S.roster.length; S.roster = cleanPlayers(m.players); S.you = m.you;
+      const first = !S.roster.length; S.skip = !!m.skip; S.roster = cleanPlayers(m.players); S.you = m.you;
       if (first) { enterLobby(); sfx('join'); } else if (m.pop != null && m.pop !== S.you) sfx('join', { vol: .7 });
-      renderLobby(first ? S.you : m.pop); return;
+      renderLobby(first ? S.you : m.pop); voiceSync(); return;
     }
-    if (m.t === 'start') { S.started = true; S.roster = cleanPlayers(m.players); S.you = m.you; begin(S.roster); return; }
+    if (m.t === 'start') { S.started = true; S.skip = !!m.skip; S.roster = cleanPlayers(m.players); S.you = m.you; begin(S.roster); return; }
     if (m.t === 'chat') { chatIn(m); return; }
-    // game stream: hand / street / act / over, used strictly in order
-    const w = S.waiters.shift(); if (w) w(m); else S.q.push(m);
+    if (m.t === 'left') { const p = S.roster[m.k | 0]; if (p) p.bot = true; return; }
+    // game stream: hand / street / act / over, used strictly in order; tagged with which host sent it
+    m._g = S.gen;
+    const w = m._g === S.playGen && S.waiters.shift(); if (w) w(m); else S.q.push(m);
   }
-  const next = () => S.q.length ? Promise.resolve(S.q.shift()) : new Promise(r => S.waiters.push(r));
+  // finish what the old host already sent; once that runs out after a hand-over, give up on the hand
+  const next = () => S.q.length && S.q[0]._g === S.playGen ? Promise.resolve(S.q.shift()) : S.playGen !== S.gen ? Promise.resolve({ t: 'abort' }) : new Promise(r => S.waiters.push(r));
   function hostGone() {
-    if (S.denied || S.gone) return; S.gone = true;
-    if (!S.started) { show('modes'); document.body.classList.remove('online'); busy(false); err('The host closed the table'); return; }
-    endScreen('The host left', 'The game ended because the host closed their tab.');
+    if (S.denied || S.gone || S.isHost || S.moving) return;
+    if (!S.started) { S.gone = true; show('modes'); document.body.classList.remove('online'); busy(false); err('The host closed the table'); return; }
+    handOver();
   }
+
+  /* ---------- host hand-over: the next player takes over hosting and the game goes on ---------- */
+  const ABORT = { netAbort: true, recover: () => recover() };
+  let moved = null;
+  function handOver() {
+    S.moving = true; S.gen++;
+    const old = S.roster[0]; old.bot = true;
+    try { if (S.conn) S.conn.close(); } catch (e) {} S.conn = null;
+    // anything still waiting on the old host gives up, and an unfinished hand will be replayed
+    const w = S.waiters; S.waiters = []; w.forEach(f => f({ t: 'abort' }));
+    const N = S.roster.length, s = S.roster.findIndex((p, k) => k > 0 && !p.bot);
+    if (s < 0) { S.gone = true; endScreen('Everyone left', 'No other players are left at the table.'); return; }
+    // rotate so the new host sits first in everyone's list; seats on screen don't move
+    S.roster = S.roster.slice(s).concat(S.roster.slice(0, s)); S.you = (S.you - s + N) % N;
+    chatSys(old.name + ' left. ' + (S.you === 0 ? 'You are' : S.roster[0].name + ' is') + ' the host now.');
+    const id = 'pokerfm-' + S.code + '-' + S.gen;
+    moved = new Promise(done => {
+      if (S.you === 0) {
+        // I host now: bots play for the old host and anyone who doesn't come back
+        S.isHost = true;
+        S.roster = S.roster.map((p, k) => k === 0 ? { name: p.name, face: p.face, kind: 'me', pid: S.vpeer && S.vpeer.id } : { name: p.name, face: p.face, kind: p.bot ? 'bot' : 'guest', pid: p.pid, conn: null, chat: [], seen: Date.now() });
+        const peer = new Peer(id, peerOpts); S.peer = peer;
+        hostListen(peer);
+        let finish = () => { finish = () => {}; S.onRejoin = null; S.roster.forEach(p => { if (p.kind === 'guest' && !p.conn) { p.kind = 'bot'; p.left = true; chatSys(p.name + ' dropped. A bot plays for them.'); } }); hostBeat(); done(); };
+        S.onRejoin = () => { if (S.roster.every(p => p.kind !== 'guest' || p.conn)) finish(); };
+        peer.on('open', () => { S.onRejoin(); setTimeout(() => finish(), 12000); });
+        peer.on('error', () => {});
+        if (!S.roster.some(p => p.kind === 'guest')) setTimeout(() => finish(), 300);
+      } else {
+        const me = S.roster[S.you], t0 = Date.now();
+        const tryConn = () => {
+          if (Date.now() - t0 > 15000) { done('retry'); return; }
+          const conn = S.peer.connect(id, { reliable: true, serialization: 'json' });
+          let ok = false;
+          const again = setTimeout(() => { if (!ok) { try { conn.close(); } catch (e) {} tryConn(); } }, 2500);
+          conn.on('open', () => {
+            ok = true; clearTimeout(again); S.conn = conn; S.hostSeen = Date.now();
+            conn.on('data', guestData);
+            conn.on('close', () => { if (S.conn === conn) hostGone(); });
+            conn.send({ t: 'rejoin', k: S.you, name: me.name, gen: S.gen });
+            done();
+          });
+          conn.on('error', () => {});
+        };
+        if (S.peer.disconnected) try { S.peer.reconnect(); } catch (e) {}
+        setTimeout(tryConn, 800);
+      }
+    }).then(r => { S.moving = false; if (r === 'retry') return handOver(); if (!S.isHost) S.hostSeen = Date.now(); });
+  }
+  async function recover() {
+    let m; do { m = moved; await m; } while (m !== moved);
+    // replay the interrupted hand from its start (a finished hand stays as it ended)
+    if (g.stage !== 'done' && S.snap) {
+      g.players.forEach((p, i) => Object.assign(p, { stack: S.snap.stacks[i], bet: 0, total: 0, hole: [], folded: false, allIn: false, last: null }));
+      g.dealer = S.snap.dealer; g.handNo = S.snap.handNo; g.stage = 'idle'; g.board = [];
+    }
+    S.pend = {}; S.arm = {}; S.early = {}; S.seq = 0; S.playGen = S.gen; S.q = S.q.filter(m => m._g === S.gen);
+    NET = S.isHost ? hostNet : guestNet; NET.teach = false; tipsOn = false;
+    seats.forEach(x => x.classList.remove('turn', 'think')); clearTags(); voiceSeats(); voiceSync();
+    await clearCards(); renderAll();
+    if (!S.isHost) S.hostSeen = Date.now();
+  }
+  const snap = () => { S.snap = { stacks: g.players.map(p => p.stack), dealer: g.dealer, handNo: g.handNo }; };
 
   /* ---------- the game ---------- */
   function begin(players) {
@@ -285,9 +423,9 @@ body.online .top .mark{visibility:hidden}
     NAMES = Array.from({ length: N }, (_, l) => l === 0 ? 'You' : P(l).name);
     AV = Array.from({ length: N }, (_, l) => P(l).face);
     g = new Poker.Game({ players: Array.from({ length: N }, (_, l) => ({ name: P(l).name, bot: P(l).bot, style: STYLES[1 + ((l + S.you) % N) % 5], stack: START })), sb: SB, bb: BB, dealer: loc(0) });
-    tipsOn = false; NET = S.isHost ? hostNet : guestNet;
+    NET = S.isHost ? hostNet : guestNet; NET.teach = !S.skip; tipsOn = !S.skip; seen = new Set();
     $('pTips').hidden = true; $('pLeave').hidden = false; $('pResume').textContent = 'Back to the table'; $('pTitle').textContent = 'Menu';
-    buildTable(N); paintFaces(); renderAll();
+    buildTable(N); paintFaces(); renderAll(); voiceSeats(); voiceSync();
     const intro = $('intro');
     anim($('lobby'), [{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 260, fill: 'forwards' });
     document.body.classList.add('arriving');
@@ -307,7 +445,7 @@ body.online .top .mark{visibility:hidden}
   const X = { r: 0, s: 'x' };
   const key = c => c.r + c.s;
   const hostNet = {
-    async preHand() {},
+    async preHand() { snap(); },
     postStart() {
       S.roster.forEach((p, k) => {
         if (p.kind !== 'guest') return;
@@ -328,40 +466,47 @@ body.online .top .mark{visibility:hidden}
         seats[i].classList.add('think');
         if (p.kind === 'bot') { await wait(550 + Math.random() * 650); }
         else {
-          a = await new Promise(res => {
-            const t = setTimeout(() => res(null), TURN_MS);
-            S.pend[i] = v => { clearTimeout(t); delete S.pend[i]; res(v); };
+          const early = S.early[i]; delete S.early[i];
+          if (early && early.n === S.seq && early.a) a = early.a;
+          else a = await new Promise(res => {
+            const ready = () => setTimeout(() => res(null), TURN_MS + (hostNet.teach ? 30000 : 0));
+            let t = early && early.n === S.seq ? ready() : setTimeout(() => res(null), hostNet.teach ? 600000 : TURN_MS);
+            S.arm[i] = () => { clearTimeout(t); t = ready(); };
+            S.pend[i] = v => { clearTimeout(t); delete S.pend[i]; delete S.arm[i]; res(v); };
           });
-          delete S.pend[i];
+          delete S.pend[i]; delete S.arm[i];
         }
         seats[i].classList.remove('think');
         if (!a) a = S.roster[i].kind === 'bot' ? Poker.botDecide(g, i) : { type: g.legal(i).canCheck ? 'check' : 'fold' };
       }
       a = cleanAct(a);
-      broadcast({ t: 'act', seat: i, a });
+      broadcast({ t: 'act', seat: i, a }); S.seq++;
       return a;
     },
     over() { broadcast({ t: 'over' }); gameEnd(); }
   };
   const guestNet = {
-    async preHand() { const m = await next(); if (m.t === 'hand') g.nextDeck = m.deck; },
+    async preHand() { snap(); const m = await next(); if (m.t === 'abort') throw ABORT; if (m.t === 'hand') g.nextDeck = m.deck; },
     postStart() {},
     async street() {
-      const m = await next(); if (m.t !== 'street') return console.warn('out of step', m);
+      const m = await next(); if (m.t === 'abort') throw ABORT; if (m.t !== 'street') return console.warn('out of step', m);
       if (m.cards && m.cards.length) g.forceNext = m.cards;
       if (m.reveal) Object.keys(m.reveal).forEach(gi => { const l = loc(+gi); if (l !== 0) g.players[l].hole = m.reveal[gi]; });
     },
     async turn(i) {
       if (i === 0) {
-        let done = false;
-        userTurn().then(a => { if (!done) S.conn.send({ t: 'act', a }); });
+        let done = false; const n = S.seq;
+        userTurn().then(a => { if (!done && S.conn && S.conn.open) S.conn.send({ t: 'act', a, n }); });
+        if (S.conn && S.conn.open) S.conn.send({ t: 'myturn', n });
         const m = await next(); done = true;
         if (pending) { pending = null; disarm(); hideHint(); $('bar').classList.add('wait'); }
+        if (m.t === 'abort') throw ABORT; S.seq++;
         return m.a;
       }
       seats[i].classList.add('think');
       const m = await next();
       seats[i].classList.remove('think');
+      if (m.t === 'abort') throw ABORT; S.seq++;
       if (m.t !== 'act' || loc(m.seat) !== i) console.warn('out of step', m, i);
       return m.a;
     },
@@ -378,14 +523,87 @@ body.online .top .mark{visibility:hidden}
     chatSys(sub);
   }
 
+
+  /* ---------- voice: open mic, straight to each player; tap a face to mute them ---------- */
+  const V = { stream: null, on: false, calls: new Map(), audio: new Map(), hushed: new Set(), ctx: null, meters: new Map() };
+  function voiceListen(peer) {
+    peer.on('call', call => {
+      // only people seated at this table can be heard (a roster update may land a moment after their call)
+      const known = () => pids().includes(call.peer);
+      if (!known()) { setTimeout(() => { if (!known()) try { call.close(); } catch (e) {} }, 2000); }
+      call.answer();  // listen only; our own voice goes out on our own call
+      call.on('stream', st => hear(call.peer, st));
+      call.on('close', () => drop(call.peer));
+      call.on('error', () => drop(call.peer));
+    });
+  }
+  const pids = () => S.roster.map(p => p.kind === 'me' ? null : p.kind === 'guest' ? (p.conn ? p.conn.peer : p.pid) : p.bot || p.kind === 'bot' ? null : p.pid).filter(x => x && (!S.vpeer || x !== S.vpeer.id));
+  function voiceSync() {
+    if (!V.on || !V.stream || !S.vpeer) return;
+    const want = new Set(pids());
+    want.forEach(pid => { if (!V.calls.has(pid)) { try { const c = S.vpeer.call(pid, V.stream); if (c) { V.calls.set(pid, c); c.on('close', () => V.calls.delete(pid)); c.on('error', () => V.calls.delete(pid)); } } catch (e) {} } });
+    V.calls.forEach((c, pid) => { if (!want.has(pid)) { try { c.close(); } catch (e) {} V.calls.delete(pid); } });
+  }
+  function actx() { if (!V.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) V.ctx = new AC(); } if (V.ctx && V.ctx.state !== 'running') V.ctx.resume(); return V.ctx; }
+  function meter(key, st) {
+    const c = actx(); if (!c) return;
+    try { const src = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 512; src.connect(an); V.meters.set(key, { an, buf: new Uint8Array(an.fftSize), lvl: 0 }); } catch (e) {}
+  }
+  function hear(pid, st) {
+    let el = V.audio.get(pid);
+    if (!el) { el = document.createElement('audio'); el.autoplay = true; el.setAttribute('playsinline', ''); document.body.appendChild(el); V.audio.set(pid, el); }
+    el.srcObject = st; el.muted = V.hushed.has(pid); el.play().catch(() => {});
+    meter(pid, st);
+  }
+  function drop(pid) { const el = V.audio.get(pid); if (el) { el.srcObject = null; el.remove(); V.audio.delete(pid); } V.meters.delete(pid); }
+  addEventListener('pointerdown', () => { V.audio.forEach(el => { if (el.paused) el.play().catch(() => {}); }); if (V.ctx && V.ctx.state !== 'running') V.ctx.resume(); }, true);
+  $('micBtn').onclick = async () => {
+    const b = $('micBtn');
+    if (!V.stream) {
+      try { V.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch (e) { chatSys('Your mic is blocked. Allow it in the browser to talk.'); return; }
+      meter('me', V.stream); V.on = true; voiceSync();
+    } else { V.on = !V.on; V.stream.getAudioTracks().forEach(t => { t.enabled = V.on; }); if (V.on) voiceSync(); }
+    b.classList.toggle('off', !V.on); b.classList.toggle('live', V.on); b.setAttribute('aria-label', V.on ? 'Mute your mic' : 'Turn on your mic');
+    sfx('tap'); buzz(10);
+  };
+  // seat i on screen -> that player's peer id
+  const seatPid = i => { const p = S.roster[(i + S.you) % S.roster.length]; return p ? (p.kind === 'guest' && p.conn ? p.conn.peer : p.pid) : null; };
+  function voiceSeats() {
+    seats.forEach((s, i) => {
+      const pid = i === 0 ? null : seatPid(i), p = S.roster[(i + S.you) % S.roster.length];
+      s.classList.toggle('human', !!pid && !(p.bot || p.kind === 'bot'));
+      if (!s.querySelector('.hush')) { const h = document.createElement('span'); h.className = 'hush'; h.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h2.5L9 3v10l-3.5-3H3zM11.5 6l3 4M14.5 6l-3 4"/></svg>'; s.querySelector('.av').appendChild(h); }
+    });
+  }
+  document.addEventListener('click', e => {
+    if (!S.started) return;
+    const av = e.target.closest('.seat.human .av'); if (!av) return;
+    const i = seats.indexOf(av.closest('.seat')), pid = i > 0 && seatPid(i); if (!pid) return;
+    const on = !V.hushed.has(pid); on ? V.hushed.add(pid) : V.hushed.delete(pid);
+    const el = V.audio.get(pid); if (el) el.muted = on;
+    seats[i].classList.toggle('hushed', on); buzz(8);
+  });
+  // talking rings
+  setInterval(() => {
+    if (!V.meters.size) return;
+    V.meters.forEach((m, key) => {
+      m.an.getByteTimeDomainData(m.buf); let e = 0; for (let k = 0; k < m.buf.length; k += 4) { const v = (m.buf[k] - 128) / 128; e += v * v; }
+      const rms = Math.sqrt(e / (m.buf.length / 4)); m.lvl = Math.max(rms, m.lvl * .8);
+      const talking = m.lvl > .035 && (key !== 'me' || V.on);
+      if (key === 'me') { $('micBtn').classList.toggle('talking', talking); if (seats[0]) seats[0].classList.toggle('talking', talking); return; }
+      if (S.started) seats.forEach((s, i) => { if (i > 0 && seatPid(i) === key) s.classList.toggle('talking', talking && !V.hushed.has(key)); });
+      else { const k = S.roster.findIndex(p => (p.conn ? p.conn.peer : p.pid) === key); const d = $('lSeats').children[k]; if (d) d.classList.toggle('talking', talking); }
+    });
+  }, 90);
+
   /* ---------- chat ---------- */
   const chatOpen = () => $('chat').classList.contains('on');
   $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); sfx('whoosh', { vol: .4, rate: on ? 1.1 : .95 }); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
   $('cClose').onclick = () => $('chat').classList.remove('on');
-  document.addEventListener('pointerdown', e => { if (chatOpen() && !$('chat').contains(e.target) && !$('chatBtn').contains(e.target)) $('chat').classList.remove('on'); });
   $('cForm').onsubmit = e => {
     e.preventDefault(); const text = cleanText($('cIn').value); if (!text) return; $('cIn').value = '';
-    if (S.isHost) chatOut(0, text); else if (S.conn && S.conn.open) S.conn.send({ t: 'chat', text });
+    if (S.isHost) chatOut(S.you, text); else if (S.conn && S.conn.open) S.conn.send({ t: 'chat', text });
   };
   function chatOut(k, text) { const p = S.roster[k]; const m = { t: 'chat', seat: k, name: p.name, text }; broadcast(m); chatIn(m); }
   function chatSys(text) { if (S.isHost) broadcast({ t: 'chat', sys: true, text }); addLine({ sys: true, text }); }

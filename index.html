@@ -14,9 +14,10 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Satoshi,ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible{outline:2px solid rgba(11,11,12,.22);outline-offset:3px}
+button:focus-visible{outline:1.5px solid rgba(11,11,12,.2);outline-offset:3px}
+input:focus-visible{outline:none}
 #app{height:100dvh;padding-top:env(safe-area-inset-top);display:grid;grid-template-rows:64px minmax(0,1fr) auto;transition:margin-right .5s var(--ease)}
-body.pinned #app{margin-right:340px}
+body.pinned #app{margin-right:400px}
 /* hand guide */
 .bookbtn{position:fixed;right:20px;bottom:24px;z-index:25;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12);display:grid;place-items:center;transition:transform .35s var(--spring),opacity .3s,box-shadow .2s}
 .bookbtn:hover{transform:translateY(-2px) rotate(-4deg)}
@@ -24,9 +25,9 @@ body.pinned #app{margin-right:340px}
 .bookbtn svg{width:24px;height:24px}
 body.pinned .bookbtn{opacity:0;pointer-events:none}
 @media (max-width:760px){.bookbtn{bottom:calc(104px + env(safe-area-inset-bottom));right:14px;width:46px;height:46px}}
-.guide{position:fixed;z-index:45;background:#fff;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;right:20px;bottom:88px;width:340px;max-height:min(640px,calc(100dvh - 120px));border-radius:24px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.18);transform-origin:100% 100%;transform:scale(.6) translateY(20px);transition:transform .5s var(--spring),opacity .25s}
+.guide{position:fixed;z-index:45;background:#fff;display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;right:20px;bottom:88px;width:420px;max-height:min(760px,calc(100dvh - 110px));border-radius:24px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.18);transform-origin:100% 100%;transform:scale(.6) translateY(20px);transition:transform .5s var(--spring),opacity .25s}
 .guide.open{opacity:1;pointer-events:auto;transform:none}
-.guide.pinned{opacity:1;pointer-events:auto;transform:none;right:0;top:0;bottom:0;width:340px;max-height:none;border-radius:0;corner-shape:round;box-shadow:-1px 0 0 var(--line)}
+.guide.pinned{opacity:1;pointer-events:auto;transform:none;right:0;top:0;bottom:0;width:400px;max-height:none;border-radius:0;corner-shape:round;box-shadow:-1px 0 0 var(--line)}
 .guide.first{opacity:1;pointer-events:auto;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);transition:none;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);z-index:55}
 .gback{position:fixed;inset:0;z-index:54;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .4s}
 .gback.on{opacity:1;pointer-events:auto}
@@ -40,14 +41,14 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .glist{flex:1 1 auto;min-height:0;overflow:auto;padding:0 24px 8px;display:flex;flex-direction:column}
 .grow{display:grid;grid-template-columns:32px 1fr;gap:1px 14px;align-items:center;padding:14px 0;border-bottom:1px solid #ebebeb;text-align:left;transition:opacity .2s}
 .grow:last-child{border-bottom:0}
-.grow i{font-style:normal;font-weight:800;font-size:13px;color:#222;grid-row:span 3;width:32px;height:32px;border-radius:50%;background:#f7f7f7;display:grid;place-items:center;align-self:start}
-.grow b{font-weight:700;font-size:16px;color:#222;display:flex;align-items:center;gap:8px}
-.grow small{font-weight:500;font-size:14px;color:#717171}
-.grow .mini{grid-column:2;display:flex;gap:4px;--cw:30px;margin-top:8px}
+.grow>i{font-style:normal;font-weight:800;font-size:13px;color:#222;grid-row:span 3;width:32px;height:32px;border-radius:50%;background:#f7f7f7;display:grid;place-items:center;align-self:start}
+.grow>b{font-weight:700;font-size:17px;color:#222;display:flex;align-items:center;gap:8px}
+.grow>small{font-weight:500;font-size:15px;color:#717171}
+.grow .mini{grid-column:2;display:flex;gap:5px;--cw:38px;margin-top:8px}
 .grow .mini .card{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .grow .mini .card.dim{opacity:.3}
-.grow.now i{background:#FF385C;color:#fff}
-.grow.now b::after{content:"You have this";font-size:11px;font-weight:800;color:#FF385C;background:#fff0f3;border-radius:6px;padding:3px 7px}
+.grow.now>i{background:#FF385C;color:#fff}
+.grow.now>b::after{content:"You have this";font-size:11px;font-weight:800;color:#FF385C;background:#fff0f3;border-radius:6px;padding:3px 7px}
 .gok{flex:none;margin:10px 24px 28px;height:54px;border-radius:27px;background:linear-gradient(180deg,#ff4f6e 0%,#E31C5F 55%,#d70466 100%);color:#fff;font-weight:800;font-size:17px;letter-spacing:-.01em;display:none;position:relative;text-shadow:0 1px 0 rgba(120,0,40,.25);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.08),0 5px 0 #a8003f,0 12px 22px -6px rgba(215,4,102,.55);transition:transform .14s var(--ease),box-shadow .14s var(--ease)}
 .gok::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:46%;border-radius:24px 24px 14px 14px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
 .gok:hover{transform:translateY(-1px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.08),0 6px 0 #a8003f,0 16px 26px -6px rgba(215,4,102,.6)}
@@ -60,9 +61,9 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .guide.first .gsub{text-align:center;margin:8px 28px 20px}
 .guide.first .glist{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:0 28px 10px}
 .guide.first .grow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:22px 10px 16px;border:0;border-radius:24px;background:#f7f7f8;position:relative;cursor:default}
-.guide.first .grow i{position:absolute;top:10px;left:10px;width:24px;height:24px;font-size:11px;background:#fff;grid-row:auto}
-.guide.first .grow b{font-size:15px;font-weight:800;letter-spacing:-.01em}
-.guide.first .grow small{font-size:12.5px;line-height:1.3}
+.guide.first .grow>i{position:absolute;top:10px;left:10px;width:24px;height:24px;font-size:11px;background:#fff;grid-row:auto}
+.guide.first .grow>b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.guide.first .grow>small{font-size:12.5px;line-height:1.3}
 .guide.first .grow .mini{order:-1;--cw:42px;gap:0;margin:4px 0 16px;justify-content:center}
 .guide.first .grow .mini .card{transition:transform .35s var(--spring)}
 .guide.first .grow .mini .card+.card{margin-left:calc(var(--cw) * -.3)}
@@ -426,6 +427,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
     <div class="lcode"><span>Table code</span><b id="lCode"></b><button class="pill sm" id="lCopy">Copy invite link</button></div>
     <div class="lseats" id="lSeats"></div>
     <div class="lact" id="lAct"><button class="pill" id="lBot">Add bot</button><button class="pill dark" id="lStart">Start game</button></div>
+    <button class="toggle" id="lSkip" role="switch" aria-checked="false"><span class="sw"></span>Skip tutorial</button>
     <p class="lwait" id="lWait"></p>
     <button class="lleave" id="lLeave">Leave</button>
   </div>
@@ -930,7 +932,7 @@ function visibleState() {
       name: p.name, seat: i, position: posName(i) || null, stack: p.stack, betThisRound: p.bet,
       status: p.out ? 'out' : p.folded ? 'folded' : p.allIn ? 'all in' : 'in',
       lastAction: p.last ? TAGS[p.last.type] + (p.last.amount ? ' ' + p.last.amount : '') : null,
-      cards: i === 0 ? undefined : (showAll && g.result.shown.includes(i) || g.runout && !p.folded) ? p.hole.map(cardName) : 'hidden'
+      cards: i === 0 ? undefined : (showAll && g.result.pots.some(q => q.winners.includes(i) && !(q.refund && g.result.pots.length > 1)) || g.runout && !p.folded) ? p.hole.map(cardName) : 'hidden'
     })),
     nextToAct: g.toAct >= 0 ? g.players[g.toAct].name : null,
     actionLog: g.log
@@ -1172,7 +1174,7 @@ async function playHand() {
   if (!g.startHand()) return false;
   if (NET) NET.postStart();
   setRound(g.handNo === 1 && tipsOn && !seen.has('cards') ? 'Tutorial' : 'Hand ' + g.handNo, g.handNo === 1 && tipsOn && !seen.has('cards') ? 'Getting the table ready' : 'Dealing');
-  const teach = !NET && tipsOn && !seen.has('cards');
+  const teach = (!NET || NET.teach) && tipsOn && !seen.has('cards');
   if (teach) {
     // Tutorial: nothing moves until the user taps
     g.players.forEach((p, i) => { renderSeat(i); seats[i].querySelector('.st').textContent = ''; seats[i].classList.remove('turn'); });
@@ -1287,7 +1289,9 @@ async function playHand() {
   setRound(R.showdown ? 'Showdown' : 'Hand over', R.showdown ? 'Best hand wins' : 'Everyone else folded');
   if (R.showdown) {
     sfx('reveal'); await wait(250);
-    await flipBots(R.shown);
+    // winners turn their cards over first; losing hands stay face down (mucked), unless they were already shown in an all-in
+    const winners = [...new Set(R.pots.flatMap(p => p.refund && R.pots.length > 1 ? [] : p.winners))];
+    await flipBots(winners);
     highlightWinners(R);
     await wait(700);
   }
@@ -1338,7 +1342,11 @@ function highlightWinners(R) {
 async function loop() {
   for (;;) {
     // keep the table full: bots that bust sit back in with a fresh stack
-    if (NET) { const ok = await playHand(); if (!ok) return NET.over(); continue; }
+    if (NET) {
+      let ok;
+      try { ok = await playHand(); } catch (e) { if (e && e.netAbort) { await e.recover(); continue; } throw e; }  // the host left: replay this hand with the new host
+      if (!ok) return NET.over(); continue;
+    }
     g.players.forEach((p, i) => { if (i && p.stack <= 0) p.stack = START; });
     if (g.players[0].stack <= 0) { await gameOver(); continue; }
     const ok = await playHand();
