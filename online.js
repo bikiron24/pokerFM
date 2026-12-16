@@ -17,6 +17,16 @@
 .joinrow .field{flex:1;min-width:0;letter-spacing:.18em;text-transform:uppercase}
 .joinrow .field::placeholder{letter-spacing:0;text-transform:none}
 .joinrow .pill{width:auto;min-width:0;flex:0 0 112px}
+#modes .mbtns{margin-top:26px;gap:12px}
+#modes .mbtns .pill{display:flex;align-items:center;justify-content:center;gap:10px}
+#modes .mbtns .pill svg{width:20px;height:20px;flex:none}
+#mHost:not(.dark),#mBots:not(.dark){background:#fff;box-shadow:inset 0 0 0 1.5px rgba(11,11,12,.12)}
+.mor{display:flex;align-items:center;gap:12px;margin:8px 4px 0;color:#9a9aa2;font-size:13px;font-weight:800}
+.mor::before,.mor::after{content:"";flex:1;height:1px;background:rgba(11,11,12,.09)}
+#codeIn{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(11,11,12,.12)}
+#codeIn:focus{box-shadow:inset 0 0 0 1.5px rgba(11,11,12,.3)}
+#mJoin:not(.dark){color:#a3a3ab}
+#mJoin.ready{background:var(--ink);color:#fff}
 .merr{min-height:20px;margin:0;font-size:14px;font-weight:700;color:#c0332b;text-align:center}
 .merr.soft{color:#8a8a92}
 .knocks{display:flex;flex-direction:column;gap:8px;width:100%}
@@ -141,6 +151,7 @@ body.online .seat.human .av{cursor:pointer}
   $('mBots').onclick = () => { $('modes').querySelector('.mface img').src = avSrc(AV[0]); playBots(); };
   const needName = () => { const n = cleanName($('nameIn').value); if (!n) { err('Type your name first'); $('nameIn').focus(); return null; } store.set('name', n); return n; };
   $('mHost').onclick = () => { const n = needName(); if (n) host(n); };
+  const syncJoin = () => { const r = $('codeIn').value.trim().length >= 6; $('mJoin').classList.toggle('ready', r); $('mBots').classList.toggle('dark', !r); }; $('codeIn').addEventListener('input', syncJoin); syncJoin();
   $('joinForm').onsubmit = e => {
     e.preventDefault(); const n = needName(); if (!n) return;
     const c = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -180,8 +191,8 @@ body.online .seat.human .av{cursor:pointer}
       }
       box.appendChild(d);
     }
-    $('lAct').hidden = $('lSkip').hidden = !S.isHost; $('lSkip').setAttribute('aria-checked', !!S.skip); $('lStart').disabled = S.roster.length < 2; $('lBot').disabled = S.roster.length >= MAX;
-    $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start' + (S.skip ? '' : ' · with the tutorial');
+    $('lAct').hidden = !S.isHost; $('lStart').disabled = S.roster.length < 2; $('lBot').disabled = S.roster.length >= MAX;
+    $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start';
   }
   function enterLobby() {
     document.body.classList.add('online'); show('lobby'); busy(false); sfx('whoosh', { vol: .6 });
@@ -232,7 +243,6 @@ body.online .seat.human .av{cursor:pointer}
   const broadcast = m => guests().forEach(p => sendTo(p, m));
   const pub = () => S.roster.map(p => ({ name: p.name, face: p.face, bot: p.kind === 'bot', pid: p.kind === 'me' ? S.vpeer && S.vpeer.id : p.kind === 'guest' && p.conn ? p.conn.peer : p.pid || null }));
   function hostLobby(popIdx) { setTimeout(voiceSync, 0); S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'lobby', players: pub(), you: k, pop: popIdx, skip: !!S.skip }); }); renderLobby(popIdx); }
-  $('lSkip').onclick = () => { if (!S.isHost || S.started) return; S.skip = !S.skip; hostLobby(); };
   function hostData(conn, m) {
     if (!m || typeof m !== 'object') return;
     const k = S.roster.findIndex(p => p.conn === conn);
