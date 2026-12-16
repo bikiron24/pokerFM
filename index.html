@@ -544,9 +544,22 @@ function bankHTML(n) {
   return '<span class="stk">' + cols.map((c, k) => chipI(c).replace('<i ', '<i style="--k:' + k + '" ')).join('') + '</span><b class="amt">' + fmt(n) + '</b>';
 }
 // bots get a fresh mix of names and faces every visit
-const BOT_NAME_POOL = ['John', 'Jane', 'Max', 'Lily', 'Sam', 'Zoe', 'Leo', 'Mia', 'Ava', 'Noah', 'Ella', 'Ben', 'Ruby', 'Kai', 'Nina', 'Theo', 'Ivy', 'Omar', 'Lena', 'Raj', 'Maya', 'Finn', 'Sara', 'Eli'];
+/* each face reads as a boy (m), a girl (f) or either (n); bots get a name that fits their face */
+const FACE_SEX = 'mmnffffmff' + 'mmfmmfmmfn' + 'nmmmnfnmmf' + 'mmmffnfmmm' + 'fmmnnmfmmf' + 'fmmfnffmfm' + 'fmmfmmmmmm' + 'fmfmffmmmm';
+const NAME_POOL = {
+  m: ['John', 'Max', 'Leo', 'Noah', 'Ben', 'Theo', 'Omar', 'Raj', 'Finn', 'Eli', 'Arjun', 'Marco', 'Jay', 'Diego', 'Kofi', 'Hugo'],
+  f: ['Jane', 'Lily', 'Zoe', 'Mia', 'Ava', 'Ella', 'Ruby', 'Nina', 'Ivy', 'Lena', 'Maya', 'Sara', 'Priya', 'Aisha', 'Chloe', 'Rosa'],
+  n: ['Sam', 'Kai', 'Alex', 'Charlie', 'Jamie', 'Robin', 'Remy', 'Sky']
+};
+const BOT_NAME_POOL = [...NAME_POOL.m, ...NAME_POOL.f, ...NAME_POOL.n];
+function nameForFace(face, used) {
+  const sx = typeof face === 'number' && FACE_SEX[face] || 'n';
+  const order = sx === 'n' ? ['n', 'm', 'f'] : [sx, 'n'];
+  for (const k of order) { const c = shuffled(NAME_POOL[k]).find(x => !used.has(x)); if (c) return c; }
+  return 'Bot ' + (used.size + 1);
+}
 const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let NAMES = ['You', ...shuffled(BOT_NAME_POOL).slice(0, 5)];
+let NAMES = ['You', '', '', '', '', '']; // filled in once the bot faces are picked (names match faces)
 const STYLES = [null, { loose: .35, aggro: .6 }, { loose: .7, aggro: .3 }, { loose: .5, aggro: .5 }, { loose: .3, aggro: .75 }, { loose: .6, aggro: .45 }];
 const START = 1000, SB = 5, BB = 10;
 const POS6 = {
@@ -1503,6 +1516,7 @@ const FACE_RE = /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]{100,60000}$/;
 let MYFACE = store.get('myface', null); if (typeof MYFACE !== 'string' || !FACE_RE.test(MYFACE)) MYFACE = null;
 let AV = [store.get('av', 22)]; if (AV[0] === 80 && !MYFACE || typeof AV[0] !== 'number') AV[0] = 22;
 AV.push(...shuffled([...Array(80).keys()].filter(n => n !== AV[0])).slice(0, 5));
+{ const used = new Set(); NAMES = ['You', ...AV.slice(1).map(f => { const n = nameForFace(f, used); used.add(n); return n; })]; if (typeof seats !== 'undefined') seats.forEach((s, i) => { const e = i && s.querySelector('.nm'); if (e) e.textContent = NAMES[i] || ''; }); }
 const avSrc = n => n === 80 ? (MYFACE || 'av/a22.webp?v=hd') : typeof n === 'string' ? (FACE_RE.test(n) ? n : 'av/a22.webp?v=hd') : 'av/a' + String(Math.max(0, Math.min(79, n | 0))).padStart(2, '0') + '.webp?v=hd';
 const myFace = () => AV[0] === 80 && MYFACE ? MYFACE : AV[0];
 function paintFaces() { seats.forEach((s, i) => { s.querySelector('.av').innerHTML = '<img class="face" src="' + avSrc(AV[i]) + '" alt="" draggable="false">'; }); }

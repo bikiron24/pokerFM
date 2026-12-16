@@ -320,8 +320,8 @@ body.online .seat.human .av{cursor:pointer}
   $('lBot').onclick = () => {
     if (S.roster.length >= MAX) return;
     const used = new Set(S.roster.map(p => p.name)), faces = new Set(S.roster.map(p => p.face));
-    const name = BOT_NAMES.find(n => !used.has(n)) || 'Bot ' + S.roster.length;
     const face = BOT_FACES.find(f => !faces.has(f)) ?? Math.floor(Math.random() * 80);
+    const name = nameForFace(face, used);
     S.roster.push({ name, face, kind: 'bot' }); hostLobby(S.roster.length - 1); sfx('join', { vol: .6 });
   };
   $('lStart').onclick = () => {
