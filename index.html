@@ -293,6 +293,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #musBtn.on svg{display:none}#musBtn.on .eq{display:flex}
 .mpop{position:fixed;z-index:80;top:62px;right:66px;width:min(300px,calc(100vw - 28px));background:#fff;border-radius:24px;padding:12px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:85% 0;pointer-events:none;transition:opacity .22s var(--ease),transform .3s var(--spring)}
 .mpop.on{opacity:1;transform:none;pointer-events:auto}
+.mvol{display:flex;align-items:center;gap:10px;margin:2px 0 4px;color:#8a8a93}
+.mvol svg{width:16px;height:16px;flex:none}
+#mVol{height:36px}
+#mVol::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--ink) 0 var(--p,50%),var(--soft) var(--p,50%))}
+#mVol::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+#mVol::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px}
+#mVol:disabled{opacity:.45}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mrow .toggle{color:var(--ink)}
 .mshuf{height:40px;padding:0 14px;border-radius:20px;background:var(--soft);font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;transition:transform .18s var(--ease),opacity .2s}
@@ -406,6 +413,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
 <div class="mpop" id="musPop" role="dialog" aria-label="Music">
   <div class="mrow"><button class="toggle" id="mOn" role="switch" aria-checked="false"><span class="sw"></span>Jazz</button><button class="mshuf" id="mShuf" aria-label="Shuffle to another song"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h2.2c1.6 0 2.6.8 3.5 2.2l1.6 2.6c.9 1.4 1.9 2.2 3.5 2.2H14M2 11.5h2.2c1 0 1.7-.3 2.3-.9M9.5 5.4c.6-.6 1.3-.9 2.3-.9H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2"/></svg>Shuffle</button></div>
   <div class="mnow"><b id="mTitle">Off</b><span>Kevin MacLeod</span></div>
+  <div class="mvol"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.2L7.6 3.2c.4-.3.9 0 .9.4v8.8c0 .5-.5.7-.9.4L4.2 10H2a.8.8 0 0 1-.8-.8V6.8C1.2 6.4 1.6 6 2 6z"/></svg><input type="range" id="mVol" min="0" max="100" step="1" value="50" aria-label="Music volume"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6h2.2L7.6 3.2c.4-.3.9 0 .9.4v8.8c0 .5-.5.7-.9.4L4.2 10H2a.8.8 0 0 1-.8-.8V6.8C1.2 6.4 1.6 6 2 6z" fill="currentColor" stroke="none"/><path d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.8a6 6 0 0 1 0 8.4"/></svg></div>
   <p class="mcred">Music by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
 </div>
 <div class="pause" id="pause">
@@ -1080,18 +1088,28 @@ $('pSound').onclick = () => { sfx.set(!sfx.on()); $('pSound').setAttribute('aria
 const SONGS = ["Airport Lounge", "As I Figure", "Backbay Lounge", "Backed Vibes Clean", "Bass Walker", "Bossa Antigua", "Cool Vibes", "Dances and Dames", "Easy Lemon", "George Street Shuffle", "I Knew a Guy", "Jazz Brunch", "Laid Back Guitars", "Late Night Radio", "Lobby Time", "Local Forecast - Elevator", "Night on the Docks - Sax", "Sincerely", "Slow Burn", "Smooth Lovin"];
 const MUS = { el: new Audio(), on: false, queue: [], i: -1, vol: .3, fade: 0 };
 MUS.el.preload = 'none'; MUS.el.volume = 0;
+/* volume goes through a Web Audio gain because iPhones ignore audio.volume */
+let MAC = null, MG = null;
+function musAudio() {
+  if (MG) { if (MAC.state !== 'running') MAC.resume(); return; }
+  try { const AC = window.AudioContext || window.webkitAudioContext; MAC = new AC(); MG = MAC.createGain(); MG.gain.value = 0; MAC.createMediaElementSource(MUS.el).connect(MG); MG.connect(MAC.destination); MUS.el.volume = 1; } catch (e) { MAC = MG = null; }
+}
+const musVolGet = () => MG ? MG.gain.value : MUS.el.volume;
+const musVolSet = v => { v = Math.max(0, Math.min(1, v)); if (MG) MG.gain.value = v; else MUS.el.volume = v; };
+MUS.vol = .6 * Math.min(1, Math.max(0, +store.get('musvol', 50) / 100));
 function musFade(to, ms, then) {
-  clearInterval(MUS.fade); const from = MUS.el.volume, t0 = performance.now();
-  MUS.fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); MUS.el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(MUS.fade); then && then(); } }, 30);
+  clearInterval(MUS.fade); const from = musVolGet(), t0 = performance.now();
+  MUS.fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); musVolSet(from + (to - from) * k); if (k >= 1) { clearInterval(MUS.fade); then && then(); } }, 30);
 }
 function musNext(skip) {
   if (!MUS.queue.length || MUS.i >= MUS.queue.length - 1) { const last = MUS.queue[MUS.i]; MUS.queue = [...SONGS.keys()]; for (let k = MUS.queue.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [MUS.queue[k], MUS.queue[j]] = [MUS.queue[j], MUS.queue[k]]; } if (MUS.queue[0] === last) MUS.queue.push(MUS.queue.shift()); MUS.i = -1; }
   const n = MUS.queue[++MUS.i];
   const go = () => { MUS.el.src = 'music/j' + String(n).padStart(2, '0') + '.mp3'; MUS.el.play().then(() => musFade(MUS.vol, 900)).catch(() => {}); musUI(); };
-  if (skip && !MUS.el.paused) musFade(0, 350, go); else { MUS.el.volume = 0; go(); }
+  if (skip && !MUS.el.paused) musFade(0, 350, go); else { musVolSet(0); go(); }
 }
 function musSet(on) {
   MUS.on = on; store.set('music', on);
+  if (on) musAudio();
   if (on) { if (MUS.el.src && MUS.i >= 0) { MUS.el.play().then(() => musFade(MUS.vol, 700)).catch(() => {}); } else musNext(); }
   else musFade(0, 500, () => MUS.el.pause());
   musUI();
@@ -1106,6 +1124,9 @@ MUS.el.addEventListener('error', () => { if (MUS.on) setTimeout(() => musNext(),
 $('musBtn').onclick = e => { e.stopPropagation(); const on = !$('musPop').classList.contains('on'); $('musPop').classList.toggle('on', on); $('musBtn').setAttribute('aria-expanded', on); };
 $('mOn').onclick = () => musSet(!MUS.on);
 $('mShuf').onclick = () => { if (MUS.on) musNext(true); };
+const mVolUI = () => { const v = $('mVol').value; $('mVol').style.setProperty('--p', v + '%'); };
+$('mVol').value = Math.round(MUS.vol / .6 * 100); mVolUI();
+$('mVol').oninput = () => { const v = +$('mVol').value; MUS.vol = .6 * v / 100; store.set('musvol', v); mVolUI(); if (MUS.on && !MUS.el.paused) { clearInterval(MUS.fade); musVolSet(MUS.vol); } };
 $('pMusic').onclick = () => musSet(!MUS.on);
 document.addEventListener('pointerdown', e => { if ($('musPop').classList.contains('on') && !e.target.closest('#musPop, #musBtn')) { $('musPop').classList.remove('on'); $('musBtn').setAttribute('aria-expanded', false); } });
 // it was on last time: start again on the first tap (browsers need a tap before sound)
