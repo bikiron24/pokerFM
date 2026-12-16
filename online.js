@@ -114,7 +114,7 @@ body.online .seat.human .av{cursor:pointer}
   const BOT_FACES = shuffled([...Array(80).keys()]);
   const MAX = 8, TURN_MS = 45000;
   const qs = new URLSearchParams(location.search);
-  const peerOpts = (() => { const q = qs.get('peer'); if (!q) return { debug: 0 }; const [host, port] = q.split(':'); return { host, port: +port || 9000, path: '/', secure: false, debug: 0, config: { iceServers: [] } }; })();
+  const peerOpts = (() => { const q = qs.get('peer'); if (!q) return { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }], iceCandidatePoolSize: 2 } }; const [host, port] = q.split(':'); return { host, port: +port || 9000, path: '/', secure: false, debug: 0, config: { iceServers: [] } }; })();
   const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
   const cleanPid = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : null;
   const cleanPlayers = a => (Array.isArray(a) ? a : []).slice(0, 8).map(p => ({ name: cleanName(p && p.name), face: cleanFace(p && p.face), bot: !!(p && p.bot), pid: cleanPid(p && p.pid) }));
@@ -539,37 +539,60 @@ body.online .seat.human .av{cursor:pointer}
 
 
   /* ---------- voice: open mic, straight to each player; tap a face to mute them ---------- */
-  const V = { stream: null, on: false, calls: new Map(), audio: new Map(), hushed: new Set(), ctx: null, meters: new Map() };
+  const V = { stream: null, on: false, calls: new Map(), inc: new Map(), audio: new Map(), hushed: new Set(), ctx: null, meters: new Map() };
   function voiceListen(peer) {
     peer.on('call', call => {
       // only people seated at this table can be heard (a roster update may land a moment after their call)
       const known = () => pids().includes(call.peer);
       if (!known()) { setTimeout(() => { if (!known()) try { call.close(); } catch (e) {} }, 2000); }
       call.answer();  // listen only; our own voice goes out on our own call
-      call.on('stream', st => hear(call.peer, st));
-      call.on('close', () => drop(call.peer));
-      call.on('error', () => drop(call.peer));
+      const old = V.inc.get(call.peer); V.inc.set(call.peer, call); if (old && old !== call) try { old.close(); } catch (e) {}
+      call.on('stream', st => { if (V.inc.get(call.peer) !== call) return; hear(call.peer, st, call); heardFrom(call.peer); });
+      const end = () => { if (V.inc.get(call.peer) === call) { V.inc.delete(call.peer); drop(call.peer); } };
+      call.on('close', end); call.on('error', end);
     });
   }
   const pids = () => S.roster.map(p => p.kind === 'me' ? null : p.kind === 'guest' ? (p.conn ? p.conn.peer : p.pid) : p.bot || p.kind === 'bot' ? null : p.pid).filter(x => x && (!S.vpeer || x !== S.vpeer.id));
+  const nameOfPid = pid => { const p = S.roster.find(p => (p.kind === 'guest' && p.conn ? p.conn.peer : p.pid) === pid); return p ? p.name : 'Someone'; };
+  const heardSet = new Set();
+  function heardFrom(pid) {
+    if (heardSet.has(pid)) return; heardSet.add(pid);
+    addLine({ sys: true, text: `🎙 ${cleanName(nameOfPid(pid))} is on the mic` + (V.on ? '' : '. Tap the mic to talk back') });
+    if (!chatOpen()) $('chatBtn').classList.add('unread');
+  }
   function voiceSync() {
     if (!V.on || !V.stream || !S.vpeer) return;
     const want = new Set(pids());
-    want.forEach(pid => { if (!V.calls.has(pid)) { try { const c = S.vpeer.call(pid, V.stream); if (c) { V.calls.set(pid, c); c.on('close', () => V.calls.delete(pid)); c.on('error', () => V.calls.delete(pid)); } } catch (e) {} } });
+    want.forEach(pid => { if (!V.calls.has(pid)) { try { const c = S.vpeer.call(pid, V.stream); if (c) { V.calls.set(pid, c); watch(c, pid); c.on('close', () => { if (V.calls.get(pid) === c) V.calls.delete(pid); }); c.on('error', () => { if (V.calls.get(pid) === c) V.calls.delete(pid); }); } } catch (e) {} } });
     V.calls.forEach((c, pid) => { if (!want.has(pid)) { try { c.close(); } catch (e) {} V.calls.delete(pid); } });
   }
+  // a call that never connects (or drops) is closed and placed again on the next sync
+  function watch(c, pid) {
+    const born = Date.now();
+    const t = setInterval(() => {
+      if (V.calls.get(pid) !== c) return clearInterval(t);
+      const pc = c.peerConnection, st = pc && pc.iceConnectionState;
+      const bad = st === 'failed' || st === 'closed' || (st === 'disconnected' && Date.now() - (c._dc || (c._dc = Date.now())) > 6000) || (!/connected|completed/.test(st || '') && Date.now() - born > 15000);
+      if (st && st !== 'disconnected') c._dc = 0;
+      if (bad) { clearInterval(t); V.calls.delete(pid); try { c.close(); } catch (e) {} setTimeout(voiceSync, 500); }
+    }, 1500);
+  }
+  setInterval(voiceSync, 5000);
   function actx() { if (!V.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) V.ctx = new AC(); } if (V.ctx && V.ctx.state !== 'running') V.ctx.resume(); return V.ctx; }
   function meter(key, st) {
     const c = actx(); if (!c) return;
     try { const src = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 512; src.connect(an); V.meters.set(key, { an, buf: new Uint8Array(an.fftSize), lvl: 0 }); } catch (e) {}
   }
-  function hear(pid, st) {
+  function hear(pid, st, call) {
     let el = V.audio.get(pid);
     if (!el) { el = document.createElement('audio'); el.autoplay = true; el.setAttribute('playsinline', ''); document.body.appendChild(el); V.audio.set(pid, el); }
-    el.srcObject = st; el.muted = V.hushed.has(pid); el.play().catch(() => {});
-    meter(pid, st);
+    el.srcObject = st; el.muted = V.hushed.has(pid); el.volume = 1;
+    el.play().catch(() => { if (!V.blockedSaid) { V.blockedSaid = true; addLine({ sys: true, text: 'Tap anywhere to hear voice chat' }); $('chatBtn').classList.add('unread'); } });
+    // talking ring from the call's own level, so the voice itself never goes through Web Audio (Safari can go quiet when it does)
+    const rx = call && call.peerConnection && call.peerConnection.getReceivers && call.peerConnection.getReceivers().find(r => r.track && r.track.kind === 'audio');
+    if (rx && rx.getSynchronizationSources) V.meters.set(pid, { rx, lvl: 0 }); else meter(pid, st);
   }
-  function drop(pid) { const el = V.audio.get(pid); if (el) { el.srcObject = null; el.remove(); V.audio.delete(pid); } V.meters.delete(pid); }
+  function drop(pid) { const el = V.audio.get(pid); if (el) { el.srcObject = null; el.remove(); V.audio.delete(pid); } V.meters.delete(pid); heardSet.delete(pid); }
   addEventListener('pointerdown', () => { V.audio.forEach(el => { if (el.paused) el.play().catch(() => {}); }); if (V.ctx && V.ctx.state !== 'running') V.ctx.resume(); }, true);
   $('micBtn').onclick = async () => {
     const b = $('micBtn');
@@ -602,8 +625,10 @@ body.online .seat.human .av{cursor:pointer}
   setInterval(() => {
     if (!V.meters.size) return;
     V.meters.forEach((m, key) => {
-      m.an.getByteTimeDomainData(m.buf); let e = 0; for (let k = 0; k < m.buf.length; k += 4) { const v = (m.buf[k] - 128) / 128; e += v * v; }
-      const rms = Math.sqrt(e / (m.buf.length / 4)); m.lvl = Math.max(rms, m.lvl * .8);
+      let rms = 0;
+      if (m.rx) { const ss = m.rx.getSynchronizationSources(); rms = ss.length && (ss[0].timestamp > 1e12 ? Date.now() : performance.now()) - ss[0].timestamp < 600 ? (ss[0].audioLevel || 0) * .9 : 0; }
+      else { m.an.getByteTimeDomainData(m.buf); let e = 0; for (let k = 0; k < m.buf.length; k += 4) { const v = (m.buf[k] - 128) / 128; e += v * v; } rms = Math.sqrt(e / (m.buf.length / 4)); }
+      m.lvl = Math.max(rms, m.lvl * .8);
       const talking = m.lvl > .035 && (key !== 'me' || V.on);
       if (key === 'me') { $('micBtn').classList.toggle('talking', talking); if (seats[0]) seats[0].classList.toggle('talking', talking); return; }
       if (S.started) seats.forEach((s, i) => { if (i > 0 && seatPid(i) === key) s.classList.toggle('talking', talking && !V.hushed.has(key)); });
