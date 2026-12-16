@@ -68,7 +68,7 @@ body.online #micBtn{display:grid}
 body.online .seat.human .av{cursor:pointer}
 #chatBtn i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff385c;box-shadow:0 0 0 2px var(--soft);transform:scale(0);transition:transform .3s var(--spring)}
 #chatBtn.unread i{transform:scale(1)}
-#chat{position:fixed;z-index:74;top:70px;left:16px;width:min(340px,calc(100vw - 32px));height:min(460px,calc(100dvh - 200px));background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(-8px) scale(.97);transform-origin:20px 0;pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--spring)}
+#chat{position:fixed;z-index:74;top:70px;bottom:16px;left:16px;width:min(340px,calc(100vw - 32px));background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(-8px) scale(.97);transform-origin:20px 0;pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--spring)}
 #chat.on{opacity:1;transform:none;pointer-events:auto}
 #chat .chd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px 22px}
 #chat h3{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em}
@@ -82,10 +82,24 @@ body.online .seat.human .av{cursor:pointer}
 .cm.me b{display:none}
 .cm.sys{justify-content:center}
 .cm.sys div{background:none;color:#8a8a92;font-size:13px;font-weight:700;padding:2px;text-align:center}
-#cForm{display:flex;gap:8px;padding:10px 12px 12px;margin:0}
-#cForm .field{height:46px;text-align:left;font-size:16px;padding:0 18px}
-#cForm .pill{height:46px;min-width:0;padding:0 18px;font-size:15px}
-@media (max-width:760px){#chat{left:0;right:0;width:auto;top:auto;bottom:0;height:min(70dvh,520px);border-radius:28px 28px 0 0;transform:translateY(105%)}#chat.on{transform:none}}
+#cQuick{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.05)}
+.qrow{display:flex;gap:6px;overflow-x:auto;padding:0 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);overscroll-behavior-x:contain}
+.qrow::-webkit-scrollbar{display:none}
+.qrow button{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--soft);font-size:14px;font-weight:800;white-space:nowrap;color:var(--ink);transition:transform .18s var(--ease),background .2s}
+.qrow button:active{transform:scale(.92)}
+.qrow.emo button{width:40px;padding:0;font-size:21px;background:none}
+@media (hover:hover){.qrow button:hover{background:#ebebee}.qrow.emo button:hover{background:var(--soft)}}
+@media (pointer:coarse){.qrow button{height:40px}.qrow.emo button{width:44px;font-size:23px}}
+#cForm{padding:8px 14px 14px;margin:0}
+.cbar{position:relative}
+#cForm .field{height:48px;text-align:left;font-size:16px;padding:0 56px 0 18px}
+#cSend{position:absolute;top:5px;right:5px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .2s var(--spring),opacity .2s}
+#cSend svg{width:18px;height:18px}
+#cSend:active{transform:scale(.88)}
+#cForm.empty #cSend{opacity:.25;transform:scale(.9)}
+.cm.emo div{background:none!important;font-size:34px;line-height:1;padding:0 2px}
+.cm.emo.me div{color:inherit}
+@media (max-width:760px){#chat{left:0;right:0;width:auto;top:auto;bottom:0;height:min(76dvh,640px);border-radius:28px 28px 0 0;transform:translateY(105%)}#chat.on{transform:none}#cForm{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 .say{color:var(--ink);text-align:left;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#fff;border-radius:18px;padding:7px 12px;font-size:14px;font-weight:700;max-width:180px;width:max-content;box-shadow:0 8px 24px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);z-index:9;pointer-events:none;overflow-wrap:anywhere;animation:say .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes say{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.9)}}
 .seat .say{bottom:auto;top:-44px}
@@ -93,7 +107,7 @@ body.online .seat.human .av{cursor:pointer}
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   document.body.insertAdjacentHTML('beforeend', `
 <button class="icon off" id="micBtn" aria-label="Turn on your mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/><path class="x" d="M4 4l16 16"/></svg></button><button class="icon" id="chatBtn" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11.5C4 7.4 7.6 4.5 12 4.5s8 2.9 8 7-3.6 7-8 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.4C4.8 14.9 4 13.3 4 11.5z"/></svg><i></i></button>
-<aside id="chat" aria-label="Chat"><div class="chd"><h3>Chat</h3><button class="icon" id="cClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div id="cList"></div><form id="cForm"><input class="field" id="cIn" maxlength="200" placeholder="Say something" autocomplete="off"><button class="pill dark">Send</button></form></aside>`);
+<aside id="chat" aria-label="Chat"><div class="chd"><h3>Chat</h3><button class="icon" id="cClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div id="cList"></div><div id="cQuick"><div class="qrow emo" id="qEmo"></div><div class="qrow" id="qTxt"></div></div><form id="cForm" class="empty"><div class="cbar"><input class="field" id="cIn" maxlength="200" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button id="cSend" aria-label="Send"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4.5M5 9l5-5 5 5"/></svg></button></div></form></aside>`);
 
   const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const BOT_NAMES = shuffled(BOT_NAME_POOL);
@@ -601,10 +615,26 @@ body.online .seat.human .av{cursor:pointer}
   const chatOpen = () => $('chat').classList.contains('on');
   $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); sfx('whoosh', { vol: .4, rate: on ? 1.1 : .95 }); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
   $('cClose').onclick = () => $('chat').classList.remove('on');
-  $('cForm').onsubmit = e => {
-    e.preventDefault(); const text = cleanText($('cIn').value); if (!text) return; $('cIn').value = '';
+  let sentAt = [];
+  function say(text) {
+    text = cleanText(text); if (!text) return false;
+    const now = Date.now(); sentAt = sentAt.filter(t => now - t < 5000); if (sentAt.length >= 5) return false; sentAt.push(now);
     if (S.isHost) chatOut(S.you, text); else if (S.conn && S.conn.open) S.conn.send({ t: 'chat', text });
-  };
+    return true;
+  }
+  const syncEmpty = () => $('cForm').classList.toggle('empty', !$('cIn').value.trim());
+  $('cIn').addEventListener('input', syncEmpty);
+  $('cForm').onsubmit = e => { e.preventDefault(); if (say($('cIn').value)) { $('cIn').value = ''; syncEmpty(); } };
+  const QUICK_EMO = ['👋','😂','🔥','😎','👀','💀','🤡','🍿','💸','🙏','😭','🥶','🫡','🤝','🃏','😤'];
+  const QUICK_HI = ['Hey hey 👋','Yo, who\'s ready to lose?','Hi all, be gentle'];
+  const QUICK_ROAST = ['Nice bluff… said no one','Fold faster, I\'m aging here','Is that your final answer?','Your poker face needs a poker face','My grandma bets bigger','Bold move. Wrong, but bold','I\'ve seen braver toasters','That river owes me money','All that for a check?','Calling your bluff 👀','Thanks for the chips 🙏','Brb, crying 😭'];
+  const QUICK_END = ['Nice hand!','GG'];
+  for (let i = QUICK_ROAST.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [QUICK_ROAST[i], QUICK_ROAST[j]] = [QUICK_ROAST[j], QUICK_ROAST[i]]; }
+  function quickRow(el, list) {
+    for (const t of list) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { if (!say(t)) { b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], 240); } }; el.appendChild(b); }
+    el.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  }
+  quickRow($('qEmo'), QUICK_EMO); quickRow($('qTxt'), [...QUICK_HI, ...QUICK_ROAST, ...QUICK_END]);
   function chatOut(k, text) { const p = S.roster[k]; const m = { t: 'chat', seat: k, name: p.name, text }; broadcast(m); chatIn(m); }
   function chatSys(text) { if (S.isHost) broadcast({ t: 'chat', sys: true, text }); addLine({ sys: true, text }); }
   function chatIn(m) {
@@ -614,8 +644,9 @@ body.online .seat.human .av{cursor:pointer}
     if (!mine) { sfx('chat'); if (!chatOpen()) $('chatBtn').classList.add('unread'); }
     bubble(m.seat, cleanText(m.text));
   }
+  const isEmo = t => /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s){1,12}$/u.test(t) && /\p{Extended_Pictographic}/u.test(t);
   function addLine(m) {
-    const d = document.createElement('div'); d.className = 'cm' + (m.sys ? ' sys' : m.me ? ' me' : '');
+    const d = document.createElement('div'); d.className = 'cm' + (m.sys ? ' sys' : m.me ? ' me' : '') + (!m.sys && isEmo(m.text) ? ' emo' : '');
     if (!m.sys) { const img = new Image(); img.src = avSrc(m.face); img.alt = ''; d.appendChild(img); }
     const t = document.createElement('div');
     if (!m.sys) { const b = document.createElement('b'); b.textContent = m.name; t.appendChild(b); }
