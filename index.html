@@ -174,6 +174,7 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .bot .hole.shown .card:nth-child(2){margin-left:0}
 .me{flex-direction:row;gap:12px;align-items:center}
 .me .hole{position:static;--cw:var(--cm);gap:6px}
+@media (max-width:760px){.bot .hole:not(.shown),.bot .bank{visibility:hidden}}
 .me .who{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 .hand{position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;font-weight:800;font-size:13px;color:var(--mute);transition:opacity .3s}
 .bet{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;height:26px;padding:0 10px 0 8px;border-radius:13px;background:#fff;transition:opacity .25s,transform .35s var(--spring)}
@@ -579,7 +580,10 @@ function posFor(n) { if (n === 6) return POS6; const k = PICK[n] || PICK[8]; ret
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const portrait = matchMedia('(orientation: portrait)');
 const fmt = n => n.toLocaleString('en-US');
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* a tab in the background gets its timers slowed to once a second (or once a minute), so an online game there
+   would fall behind; while hidden we skip the pauses and animations and keep up with the table instantly */
+const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+const sleep = ms => document.hidden ? yieldTask() : new Promise(r => setTimeout(r, ms));
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pk_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pk_' + k, JSON.stringify(v)); } catch (e) {} }
@@ -606,7 +610,7 @@ function cardEl(c) {
   return e;
 }
 const cardName = c => Poker.RANK_NAME[c.r] + { s: '♠', h: '♥', d: '♦', c: '♣' }[c.s];
-function anim(el, frames, opts) { if (reduce || !el.animate) return Promise.resolve(); return el.animate(frames, Object.assign({ duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' }, opts)).finished.catch(() => {}); }
+function anim(el, frames, opts) { if (reduce || !el.animate) return Promise.resolve(); const a = el.animate(frames, Object.assign({ duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' }, opts)); if (document.hidden) try { a.finish(); } catch (e) {} return a.finished.catch(() => {}); }
 function center() { const tp = $('teach').classList.contains('on') && $('teach').querySelector('.pile'); const r = (tp || $('board')).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 function flyFrom(el, from, opts) {
   const r = el.getBoundingClientRect();
@@ -1253,7 +1257,7 @@ async function hideTeach() {
   t.classList.remove('on'); t.innerHTML = ''; t.style.transform = ''; $('board').style.opacity = ''; declutter();
 }
 function countUp(el, to, ms) {
-  if (reduce) { el.textContent = fmt(to); return Promise.resolve(); }
+  if (reduce || document.hidden) { el.textContent = fmt(to); return Promise.resolve(); }
   return new Promise(res => { const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
 }
 async function distributeChips() {
@@ -1351,6 +1355,7 @@ async function playHand() {
     showTag(g.bbI); await wait(600);
     await tipOnce('bb', bets[g.bbI], { cta: 'Start playing' });
    } catch (e) { if (e !== SKIP_T) throw e; await skipSetup(); }
+   skipT = false;  // only the setup steps can be skipped; later tips must not throw
     $('skipT').classList.remove('on');
     roundForStreet();
   } else {
