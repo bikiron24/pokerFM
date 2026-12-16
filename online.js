@@ -96,8 +96,8 @@ body.online .seat.human .av{cursor:pointer}
 <aside id="chat" aria-label="Chat"><div class="chd"><h3>Chat</h3><button class="icon" id="cClose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div id="cList"></div><form id="cForm"><input class="field" id="cIn" maxlength="200" placeholder="Say something" autocomplete="off"><button class="pill dark">Send</button></form></aside>`);
 
   const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const BOT_NAMES = ['John', 'Jane', 'Max', 'Lily', 'Sam', 'Zoe', 'Leo', 'Mia'];
-  const BOT_FACES = [10, 8, 11, 3, 26, 41, 57, 64];
+  const BOT_NAMES = shuffled(BOT_NAME_POOL);
+  const BOT_FACES = shuffled([...Array(80).keys()]);
   const MAX = 8, TURN_MS = 45000;
   const qs = new URLSearchParams(location.search);
   const peerOpts = (() => { const q = qs.get('peer'); if (!q) return { debug: 0 }; const [host, port] = q.split(':'); return { host, port: +port || 9000, path: '/', secure: false, debug: 0, config: { iceServers: [] } }; })();

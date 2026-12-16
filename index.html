@@ -499,7 +499,10 @@ function bankHTML(n) {
   const cols = DENOM.filter(([v]) => n >= v).slice(0, 4).map(x => x[1]).reverse();
   return '<span class="stk">' + cols.map((c, k) => chipI(c).replace('<i ', '<i style="--k:' + k + '" ')).join('') + '</span><b class="amt">' + fmt(n) + '</b>';
 }
-let NAMES = ['You', 'John', 'Jane', 'Max', 'Lily', 'Sam'];
+// bots get a fresh mix of names and faces every visit
+const BOT_NAME_POOL = ['John', 'Jane', 'Max', 'Lily', 'Sam', 'Zoe', 'Leo', 'Mia', 'Ava', 'Noah', 'Ella', 'Ben', 'Ruby', 'Kai', 'Nina', 'Theo', 'Ivy', 'Omar', 'Lena', 'Raj', 'Maya', 'Finn', 'Sara', 'Eli'];
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let NAMES = ['You', ...shuffled(BOT_NAME_POOL).slice(0, 5)];
 const STYLES = [null, { loose: .35, aggro: .6 }, { loose: .7, aggro: .3 }, { loose: .5, aggro: .5 }, { loose: .3, aggro: .75 }, { loose: .6, aggro: .45 }];
 const START = 1000, SB = 5, BB = 10;
 const POS6 = {
@@ -1379,7 +1382,8 @@ seats.forEach(x => { x.querySelector('.st').textContent = ''; x.classList.remove
 /* your own avatar (made from a photo) is face 80; it travels to other players as a small image */
 const FACE_RE = /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]{100,60000}$/;
 let MYFACE = store.get('myface', null); if (typeof MYFACE !== 'string' || !FACE_RE.test(MYFACE)) MYFACE = null;
-let AV = [store.get('av', 22), 10, 8, 11, 3, 26]; if (AV[0] === 80 && !MYFACE || typeof AV[0] !== 'number') AV[0] = 22;
+let AV = [store.get('av', 22)]; if (AV[0] === 80 && !MYFACE || typeof AV[0] !== 'number') AV[0] = 22;
+AV.push(...shuffled([...Array(80).keys()].filter(n => n !== AV[0])).slice(0, 5));
 const avSrc = n => n === 80 ? (MYFACE || 'av/a22.webp') : typeof n === 'string' ? (FACE_RE.test(n) ? n : 'av/a22.webp') : 'av/a' + String(Math.max(0, Math.min(79, n | 0))).padStart(2, '0') + '.webp';
 const myFace = () => AV[0] === 80 && MYFACE ? MYFACE : AV[0];
 function paintFaces() { seats.forEach((s, i) => { s.querySelector('.av').innerHTML = '<img class="face" src="' + avSrc(AV[i]) + '" alt="" draggable="false">'; }); }
