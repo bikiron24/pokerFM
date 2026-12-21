@@ -298,6 +298,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #musBtn .eq i:nth-child(2){animation-delay:-.35s}#musBtn .eq i:nth-child(3){animation-delay:-.7s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 #musBtn.on{background:var(--ink);color:#fff}
+#musBtn:disabled{opacity:.35;cursor:default;pointer-events:none}
+#pMusic:disabled{opacity:.4;cursor:default;pointer-events:none}
 #musBtn.on svg{display:none}#musBtn.on .eq{display:flex}
 .mpop{position:fixed;z-index:80;top:62px;right:66px;width:min(300px,calc(100vw - 28px));background:#fff;border-radius:24px;padding:12px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:85% 0;pointer-events:none;transition:opacity .22s var(--ease),transform .3s var(--spring)}
 .mpop.on{opacity:1;transform:none;pointer-events:auto}
@@ -1121,12 +1123,14 @@ function togglePause() {
 }
 $('pauseBtn').onclick = togglePause;
 $('pResume').onclick = togglePause;
+/* tapping anywhere on the pause screen except its buttons and switches resumes */
+$('pause').addEventListener('click', e => { if ($('pause').classList.contains('on') && !e.target.closest('button, a, input')) togglePause(); });
 $('pAsk').onclick = () => openAsk('This hand', defaultSugg());
 function syncTips() { $('pTips').setAttribute('aria-checked', tipsOn); }
 $('pTips').onclick = () => { tipsOn = !tipsOn; store.set('tips', tipsOn); if (tipsOn) { seen = new Set(); store.set('seen', []); } syncTips(); };
 syncTips();
 $('pSound').setAttribute('aria-checked', sfx.on());
-$('pSound').onclick = () => { sfx.set(!sfx.on()); $('pSound').setAttribute('aria-checked', sfx.on()); syncMute(); };
+$('pSound').onclick = () => setSound(!sfx.on());
 /* ---------- background jazz: Kevin MacLeod (incompetech.com), CC BY 4.0 ---------- */
 const SONGS = ["Airport Lounge", "As I Figure", "Backbay Lounge", "Backed Vibes Clean", "Bass Walker", "Bossa Antigua", "Cool Vibes", "Dances and Dames", "Easy Lemon", "George Street Shuffle", "I Knew a Guy", "Jazz Brunch", "Laid Back Guitars", "Late Night Radio", "Lobby Time", "Local Forecast - Elevator", "Night on the Docks - Sax", "Sincerely", "Slow Burn", "Smooth Lovin"];
 const MUS = { el: new Audio(), on: false, queue: [], i: -1, vol: .3, fade: 0 };
@@ -1166,23 +1170,30 @@ function musUI() {
 MUS.el.addEventListener('ended', () => { if (MUS.on) musNext(); });
 MUS.el.addEventListener('error', () => { if (MUS.on) setTimeout(() => musNext(), 800); });
 $('musBtn').onclick = e => { e.stopPropagation(); const on = !$('musPop').classList.contains('on'); $('musPop').classList.toggle('on', on); $('musBtn').setAttribute('aria-expanded', on); };
-$('mOn').onclick = () => musSet(!MUS.on);
+$('mOn').onclick = () => { if (sfx.on()) musSet(!MUS.on); };
 /* mute button in the top bar: silences sound effects and music together, and brings back whatever was on */
-function syncMute() { const m = !sfx.on() && !MUS.on, b = $('muteBtn'); if (!b) return; b.classList.toggle('muted', m); b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); }
-$('muteBtn').onclick = () => {
-  if (sfx.on() || MUS.on) { store.set('muteMusic', MUS.on); sfx.set(false); if (MUS.on) musSet(false); }
-  else { sfx.set(true); if (store.get('muteMusic', false)) musSet(true); sfx('tap'); }
-  $('pSound').setAttribute('aria-checked', sfx.on()); syncMute();
-};
+/* sound off = music off too: the music button and switch are greyed out until sound comes back */
+function syncMute() {
+  const m = !sfx.on(), b = $('muteBtn'); if (!b) return;
+  b.classList.toggle('muted', m); b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Unmute' : 'Mute');
+  $('musBtn').disabled = m; $('pMusic').disabled = m; $('pSound').setAttribute('aria-checked', !m);
+  if (m && $('musPop').classList.contains('on')) { $('musPop').classList.remove('on'); $('musBtn').setAttribute('aria-expanded', false); }
+}
+function setSound(on) {
+  if (!on) { store.set('muteMusic', MUS.on); sfx.set(false); if (MUS.on) musSet(false); }
+  else { sfx.set(true); if (store.get('muteMusic', false)) musSet(true); }
+  syncMute();
+}
+$('muteBtn').onclick = () => { setSound(!sfx.on()); if (sfx.on()) sfx('tap'); };
 syncMute();
 $('mShuf').onclick = () => { if (MUS.on) musNext(true); };
 const mVolUI = () => { const v = $('mVol').value; $('mVol').style.setProperty('--p', v + '%'); };
 $('mVol').value = Math.round(MUS.vol / .6 * 100); mVolUI();
 $('mVol').oninput = () => { const v = +$('mVol').value; MUS.vol = .6 * v / 100; store.set('musvol', v); mVolUI(); if (MUS.on && !MUS.el.paused) { clearInterval(MUS.fade); musVolSet(MUS.vol); } };
-$('pMusic').onclick = () => musSet(!MUS.on);
+$('pMusic').onclick = () => { if (sfx.on()) musSet(!MUS.on); };
 document.addEventListener('pointerdown', e => { if ($('musPop').classList.contains('on') && !e.target.closest('#musPop, #musBtn')) { $('musPop').classList.remove('on'); $('musBtn').setAttribute('aria-expanded', false); } });
 // it was on last time: start again on the first tap (browsers need a tap before sound)
-if (store.get('music', false)) { const kick = () => { removeEventListener('pointerdown', kick, true); if (!MUS.on) musSet(true); }; addEventListener('pointerdown', kick, true); }
+if (store.get('music', false) && sfx.on()) { const kick = () => { removeEventListener('pointerdown', kick, true); if (!MUS.on && sfx.on()) musSet(true); }; addEventListener('pointerdown', kick, true); }
 musUI();
 
 addEventListener('keydown', e => {
