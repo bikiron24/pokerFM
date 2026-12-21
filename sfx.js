@@ -1,7 +1,9 @@
 /* Poker FM sound effects: short clips made with ElevenLabs, played through WebAudio.
    Clips load after the first tap (browsers block sound until then). Missing clips fall back to a tiny synth blip. */
 (function (root) {
-  const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
+  const NAMES = ['deal', 'shuffle', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'pick', 'whoosh', 'flip', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
+  /* chips clinking (bets, calls, raises, all-in, pot sweep) is switched off everywhere: he asked to remove the coin sounds */
+  const OFF = new Set(['chips', 'rake', 'raise', 'allin', 'tap']);
   /* kept soft on purpose: he asked for gentle, delightful sounds, nothing harsh */
   const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .6, tick: .22, bell: .5, page: .8 };
   let ctx = null, master = null, on = true;
@@ -27,7 +29,7 @@
     });
   }
   function play(n, opt) {
-    if (!on || !ctx || ctx.state !== 'running') return;
+    if (!on || !ctx || ctx.state !== 'running' || OFF.has(n)) return;
     const now = performance.now(); if (last[n] && now - last[n] < 45) return; last[n] = now;
     if (!buf[n]) { if (n === 'win' || n === 'allin' || n === 'chat' || n === 'join') blip(n); return; }
     const s = ctx.createBufferSource(), g = ctx.createGain();
