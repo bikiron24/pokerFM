@@ -26,7 +26,7 @@ body.pinned #app{margin-right:400px}
 #skipT.on{opacity:1;transform:none;pointer-events:auto}
 #skipT svg{width:16px;height:16px}
 #skipT:active{transform:scale(.94)}
-@media (max-width:760px){#skipT{left:14px;bottom:calc(104px + env(safe-area-inset-bottom))}}
+@media (max-width:760px){#skipT{left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate(-50%,6px)}#skipT.on{transform:translateX(-50%)}#skipT:active{transform:translateX(-50%) scale(.94)}}
 .bookbtn:hover{transform:translateY(-2px) rotate(-4deg)}
 .bookbtn:active{transform:scale(.92)}
 .bookbtn svg{width:100%;height:100%;display:block}
@@ -186,7 +186,7 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .hl{position:relative;z-index:5}
 .ring{position:fixed;pointer-events:none;border-radius:999px;box-shadow:0 0 0 1.5px rgba(11,11,12,.16);transition:all .45s var(--ease);opacity:0;z-index:30}
 .ring.sq{corner-shape:squircle}
-body.tipdock .bookbtn{opacity:0;pointer-events:none}
+body.tipdock .bookbtn,body.tipon .bookbtn{opacity:0;pointer-events:none}
 .ring.on{opacity:1;animation:breathe 1.8s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 0 6px rgba(11,11,12,.04),0 0 0 1.5px rgba(11,11,12,.24)}}
 .teach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:2}
@@ -235,6 +235,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .tip .ok svg{width:14px;height:14px}
 .tip .ok.cta{width:auto;height:36px;padding:0 16px;border-radius:18px;font-weight:900;font-size:14px;white-space:nowrap}
 .tip{width:max-content;max-width:min(340px,calc(100vw - 24px))}
+@media (max-width:520px) and (orientation:portrait){.tip{max-width:calc(82vw - 64px)}.tip .tx{font-size:14px}}
 .tip.col{flex-direction:column;align-items:stretch;gap:12px;padding:16px 14px 14px 20px}
 .tip.col{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
 .tip.col .tx{grid-column:1/-1}
@@ -947,26 +948,44 @@ function ringRadius(t, r, pad) {
 }
 function placeTip(target) {
   const tip = $('tip'), ring = $('ring');
-  const r = target.getBoundingClientRect(), pad = 6;
+  /* outline what you actually see: a deck's cards sit offset from their box, so take the union of the cards too */
+  const r = (() => { const b = target.getBoundingClientRect(); let l = b.left, t = b.top, rr = b.right, bb = b.bottom;
+    target.querySelectorAll('.card').forEach(c => { const q = c.getBoundingClientRect(); if (!q.width) return; l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); bb = Math.max(bb, q.bottom); });
+    return { left: l, top: t, right: rr, bottom: bb, width: rr - l, height: bb - t }; })(), pad = 6;
   Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px', borderRadius: ringRadius(target, r, pad) + 'px' });
   ring.classList.add('on');
   tip.style.left = '0px'; tip.style.top = '0px'; tip.classList.remove('on');
-  const tr = tip.getBoundingClientRect(), W = innerWidth, H = innerHeight, gap = pad + 12;
-  /* try above, below, right, left; pick the spot that covers the fewest people and numbers */
-  const avoid = [...document.querySelectorAll('.seat .av, .seat .st, .seat .nm, .me .hole, .seat.dealer .dtag, .bank:not(.hide), #board .card, .bet:not(.empty), .pot:not(.empty), .tag.on, .me .hand')].map(e => e.getBoundingClientRect()).filter(q => q.width && !(q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1));
-  const cx = Math.max(12, Math.min(W - tr.width - 12, r.left + r.width / 2 - tr.width / 2)), cy = Math.max(64, Math.min(H - tr.height - 12, r.top + r.height / 2 - tr.height / 2));
-  const opts = [
-    { s: 'above', x: cx, y: r.top - tr.height - gap }, { s: 'below', x: cx, y: r.bottom + gap },
-    { s: 'above', x: r.left - 6, y: r.top - tr.height - gap }, { s: 'below', x: r.left - 6, y: r.bottom + gap },
-    { s: 'above', x: r.right + 6 - tr.width, y: r.top - tr.height - gap }, { s: 'below', x: r.right + 6 - tr.width, y: r.bottom + gap },
-    { s: 'right', x: r.right + gap, y: cy }, { s: 'left', x: r.left - tr.width - gap, y: cy }
-  ].filter(o => o.x >= 8 && o.x + tr.width <= W - 8 && o.y >= 60 && o.y + tr.height <= H - 8);
-  const dock = W <= 520 ? { s: 'dock', x: (W - tr.width) / 2, y: H - tr.height - 14 } : null;
-  if (dock && dock.y > r.bottom + 10) opts.push(dock);
-  const cover = o => avoid.reduce((a, q) => a + Math.max(0, Math.min(o.x + tr.width, q.right) - Math.max(o.x, q.left)) * Math.max(0, Math.min(o.y + tr.height, q.bottom) - Math.max(o.y, q.top)), 0);
-  let best = opts[0] || { s: 'above', x: cx, y: Math.max(60, r.top - tr.height - gap) }, bc = opts.length ? cover(best) : 0;
-  opts.slice(1).forEach(o => { const c = cover(o); if (c < bc - 200 || (o.s === 'dock' && c <= bc)) { best = o; bc = c; } });
-  const x = best.x, y = best.y; document.body.classList.toggle('tipdock', best.s === 'dock');
+  const tr = tip.getBoundingClientRect(), W = innerWidth, H = innerHeight, gap = pad + 14;
+  /* find the spot that covers the least: faces, names, stacks, chips and cards count most, buttons a little.
+     Spots touching the target get an arrow; a free spot elsewhere is allowed only when it is clearly cleaner. */
+  const inT = q => q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1;
+  const vis = e => { const st = getComputedStyle(e); return st.visibility !== 'hidden' && +st.opacity > .05; };
+  const avoid = [];
+  const add = (sel, w, shrink = 0) => document.querySelectorAll(sel).forEach(e => { let q = e.getBoundingClientRect(); if (!q.width || inT(q) || !vis(e)) return;
+    if (shrink) { const dx = q.width * shrink, dy = q.height * shrink; q = { left: q.left + dx, right: q.right - dx, top: q.top + dy, bottom: q.bottom - dy }; }
+    avoid.push({ q, w }); });
+  add('.seat .av img, .seat .av svg', 3, .14);  // faces have see-through edges
+  add('.seat .st, .seat .nm, .seat.dealer .dtag, .tag.on, .me .hand', 3);
+  add('.hole .card, #board .card, .bank:not(.hide) .ch, .bet:not(.empty), .pot:not(.empty), .lot', 1);
+  add('.pile .card', .3);
+  add('#skipT.on, .top .icon, .round, #chatBtn, #micBtn', .7);
+  avoid.push({ q: { left: r.left - pad, right: r.right + pad, top: r.top - pad, bottom: r.bottom + pad }, w: 4 });
+  const top0 = (document.querySelector('.top') || { getBoundingClientRect: () => ({ bottom: 56 }) }).getBoundingClientRect().bottom + 4;
+  const fits = o => o.x >= 8 && o.x + tr.width <= W - 8 && o.y >= top0 && o.y + tr.height <= H - 8;
+  const cover = o => avoid.reduce((sum, { q, w }) => sum + w * Math.max(0, Math.min(o.x + tr.width, q.right) - Math.max(o.x, q.left)) * Math.max(0, Math.min(o.y + tr.height, q.bottom) - Math.max(o.y, q.top)), 0);
+  const opts = [];
+  for (let x = r.left + r.width / 2 - tr.width + 28; x <= r.left + r.width / 2 - 28; x += 12) { opts.push({ s: 'above', x, y: r.top - tr.height - gap }, { s: 'below', x, y: r.bottom + gap }); }
+  for (let y = r.top + r.height / 2 - tr.height + 26; y <= r.top + r.height / 2 - 26; y += 10) { opts.push({ s: 'right', x: r.right + gap, y }, { s: 'left', x: r.left - tr.width - gap, y }); }
+  if (W <= 520) opts.push({ s: 'dock', x: (W - tr.width) / 2, y: H - tr.height - 14, far: 1 });
+  for (let y = top0; y + tr.height <= H - 8; y += 16) for (let x = 8; x + tr.width <= W - 8; x += 16) opts.push({ s: 'free', x, y, far: 1 });
+  const ccx = r.left + r.width / 2, ccy = r.top + r.height / 2;
+  const score = o => { const d = Math.hypot(o.x + tr.width / 2 - ccx, o.y + tr.height / 2 - ccy); return cover(o) + (o.far ? 600 + d * 1.5 : d * .6) + (o.s === 'above' || o.s === 'below' ? 0 : 60); };
+  let best = null, bs = Infinity;
+  opts.forEach(o => { if (!fits(o)) return; const sc = score(o); if (sc < bs) { bs = sc; best = o; } });
+  if (!best) best = { s: 'above', x: Math.max(8, Math.min(W - tr.width - 8, ccx - tr.width / 2)), y: Math.max(top0, r.top - tr.height - gap) };
+  if (best.s === 'free') best.s = 'dock';  // no arrow when it floats away from the target
+  document.body.classList.toggle('tipdock', best.s === 'dock' && best.y + tr.height > H - 120); document.body.classList.add('tipon');
+  const x = best.x, y = best.y;
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
   const ar = tip.querySelector('.ar'); ar.style.cssText = '';
   if (best.s === 'above' || best.s === 'below') {
@@ -981,7 +1000,7 @@ function placeTip(target) {
   requestAnimationFrame(() => tip.classList.add('on'));
   return sleep(60);
 }
-function closeTip() { document.body.classList.remove('tipdock'); $('tip').classList.remove('on'); $('ring').classList.remove('on'); if (tipDone) { const f = tipDone; tipDone = null; setTimeout(f, 180); } }
+function closeTip() { document.body.classList.remove('tipdock', 'tipon'); $('tip').classList.remove('on'); $('ring').classList.remove('on'); if (tipDone) { const f = tipDone; tipDone = null; setTimeout(f, 180); } }
 $('tipOk').onclick = closeTip;
 
 /* ---------- ask (Claude) ---------- */
@@ -1286,7 +1305,7 @@ $('skipT').onclick = () => {
   if (tipDone) closeTip();
 };
 async function skipSetup() {
-  document.body.classList.remove('tipdock'); $('tip').classList.remove('on'); $('ring').classList.remove('on'); tipDone = null;
+  document.body.classList.remove('tipdock', 'tipon'); $('tip').classList.remove('on'); $('ring').classList.remove('on'); tipDone = null;
   while ($('guide').classList.contains('first')) await wait(100);
   await hideTeach(); $('board').style.opacity = '';
   seats.forEach(s => { s.querySelector('.hole').innerHTML = ''; s.querySelector('.hole').classList.remove('peek'); s.classList.remove('turn'); });
