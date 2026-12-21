@@ -102,7 +102,7 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 /* trying a real-table look: dark green felt with a dark rail */
 .felt{background:radial-gradient(130% 130% at 50% 45%,#2f9460 0%,#2a8656 100%);box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(20,60,40,.35)}
 .slot{border-color:rgba(255,255,255,.22)}
-.lot b{color:#fff}.lot small{color:rgba(255,255,255,.62)}
+.lot b{color:#fff}.lot small{color:rgba(255,255,255,.78)}
 html,body{overflow-x:clip} /* hidden chip stacks on phones must not make the page scroll sideways */
 .seat .nm{background:var(--card);padding:3px 9px 2px;border-radius:10px 10px 4px 4px}.seat .st:empty{display:none}.seat .st{background:var(--card);padding:1px 9px 3px;border-radius:4px 4px 10px 10px;margin-top:-3px}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -453,6 +453,11 @@ html.dark .gback{background:rgba(15,16,18,.7)}
 html.dark .pause{background:rgba(0,0,0,.35)}html.dark .pause.over{background:rgba(15,16,18,.75)}
 html.dark .pbox,html.dark .mpop,html.dark .hint,html.dark .guide,html.dark .sheet,html.dark #chat,html.dark #skipT,html.dark .dtag,html.dark .say{box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.55)}
 html.dark #mHost:not(.dark),html.dark #mBots:not(.dark),html.dark #codeIn{box-shadow:inset 0 0 0 1.5px var(--line)}html.dark .ls.empty .c{box-shadow:inset 0 0 0 1.5px #3a3b41}
+.card{color:#0b0b0c}
+/* the table itself looks the same in light and dark: paper cards, white name and bet pills on the green */
+html.dark .table{--card:#fff;--ink:#0b0b0c;--on:#fff;--mute:#8a8a90;--soft:#f4f4f6;--line:#e9e9ec;color:#0b0b0c}
+html.dark .table .tag:not(.light),html.dark .table .bank .amt{box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
+html.dark .table .hand{color:#a3a3ab}
 html.dark .guide.pinned{box-shadow:-1px 0 0 var(--line)}
 html.dark .card{box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 16px -8px rgba(0,0,0,.6)}
 html.dark .felt{box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(0,0,0,.6)}

@@ -56,6 +56,7 @@
 .ls.pop .c{animation:lpop .5s cubic-bezier(.2,.9,.25,1)}
 @keyframes lpop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.1);opacity:1}to{transform:none}}
 .lact{display:flex;gap:10px}
+.lact[hidden]{display:none}
 .lact .pill{min-width:150px}
 .lact .pill:disabled{opacity:.35}
 .lwait{margin:0;font-weight:800;color:var(--mute);min-height:20px}
