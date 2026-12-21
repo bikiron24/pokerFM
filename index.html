@@ -310,10 +310,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .imute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2}
 .imute svg{width:18px;height:18px}
 /* name box on the face screen: shows once you pick a face */
-.ibox>#nameIn{width:min(210px,76vw);height:50px;margin:-8px 0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--spring),visibility .3s}
-.ibox>#nameIn.show{opacity:1;visibility:visible;transform:none}
-#play{transition:transform .18s var(--ease),background .25s,color .25s}
-#play:not(.dark){background:#fff;box-shadow:inset 0 0 0 1.5px #e2e2e6}
+/* two buttons to start: Add name (turns into the name box) and Play as guest (turns into Play once there's a name) */
+.ibox>#nameIn,.ibox>#addName{width:210px;max-width:76vw;min-width:0;height:54px;margin:-8px 0}
+.ibox>#nameIn{display:none}
+.ibox>#nameIn.show{display:block}
+.ibox>#nameIn.show+#play{margin-top:0}
+#addName{background:#fff;box-shadow:inset 0 0 0 1.5px #e2e2e6;display:flex;align-items:center;justify-content:center;gap:7px}
+#addName svg{width:18px;height:18px}
+#addName[hidden]{display:none}
 .mname{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:-14px 0 4px}.mname:empty{display:none}
 .top #pauseBtn{margin-left:10px}
 #musBtn svg{width:17px;height:17px}
@@ -490,8 +494,9 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
         <input type="file" id="matchIn" accept="image/*" hidden>
         <div class="mres" id="mres"></div>
       </div></div>
+    <button class="pill" id="addName" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>Add name</button>
     <input class="field" id="nameIn" maxlength="14" placeholder="Your name" autocomplete="nickname" spellcheck="false" enterkeyhint="go">
-    <button class="pill" id="play">Play as guest</button>
+    <button class="pill dark" id="play">Play as guest</button>
   </div>
   <div class="ibox" id="modes" hidden>
     <button class="icon iback" id="mBack" aria-label="Back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
@@ -1619,9 +1624,15 @@ function pickFace(n) {
   document.querySelectorAll('#pgrid button,#mres button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
 }
 let pickerFocus = () => {};
-function showName() { const f = $('nameIn'); if (!f || f.classList.contains('show')) return; f.classList.add('show'); }
-/* the main Play button only shows once there's a name; until then it's a light "Play as guest" */
-function syncPlay() { const has = !!$('nameIn').value.trim(), b = $('play'); b.classList.toggle('dark', has); b.textContent = has ? 'Play' : 'Play as guest'; }
+function showName(focus) {
+  const f = $('nameIn'); $('addName').hidden = true; f.classList.add('show');
+  if (focus) { f.focus(); anim(f, [{ opacity: .4, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); }
+}
+function hideName() { if ($('nameIn').value.trim()) return; $('nameIn').classList.remove('show'); $('addName').hidden = false; }
+$('addName').onclick = () => showName(true);
+$('nameIn').addEventListener('blur', () => setTimeout(hideName, 150));
+/* the dark button plays as a guest until a name is typed, then just says Play */
+function syncPlay() { const has = !!$('nameIn').value.trim(); $('play').textContent = has ? 'Play' : 'Play as guest'; }
 $('nameIn').addEventListener('input', () => { store.set('name', $('nameIn').value.trim().slice(0, 14)); syncPlay(); });
 if (String(store.get('name', '')).trim()) { $('nameIn').value = store.get('name', ''); showName(); }
 syncPlay();
@@ -1678,11 +1689,11 @@ $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
   grid.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); ox = drag.ox + dx; oy = drag.oy + dy; paint(); });
   const end = e => {
     if (!drag) return; drag = null; grid.classList.remove('drag');
-    if (moved < 6) { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.closest('#pgrid button'); if (b) { pickFace(+b.dataset.n); centerOn(b); showName(); } }
+    if (moved < 6) { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.closest('#pgrid button'); if (b) { pickFace(+b.dataset.n); centerOn(b); } }
   };
   grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', () => { drag = null; grid.classList.remove('drag'); });
   grid.addEventListener('wheel', e => { e.preventDefault(); grid.classList.remove('ease'); ox -= e.deltaX; oy -= e.deltaY; paint(); }, { passive: false });
-  grid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const b = e.target.closest('button'); if (b) { e.preventDefault(); pickFace(+b.dataset.n); centerOn(b); showName(); } } });
+  grid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const b = e.target.closest('button'); if (b) { e.preventDefault(); pickFace(+b.dataset.n); centerOn(b); } } });
   function centerOn(b) { grid.classList.add('ease'); ox = -b._p[0]; oy = -b._p[1]; paint(); }
   // jump to the nearest copy of face n
   pickerFocus = n => {
