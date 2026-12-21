@@ -383,7 +383,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* intro */
 .pick{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pick p{margin:0;font-weight:800;font-size:15px;color:var(--mute)}
-.pgrid{position:relative;width:min(434px,68vw,calc((100vh - 300px) * .7));min-width:min(250px,68vw);margin:-16px 0;aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
+.pgrid{position:relative;width:min(580px,70vw,calc(100dvh - 300px));min-width:min(280px,80vw);margin:-24px 0;aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
 .pgrid.drag{cursor:grabbing}
 .match[hidden]{display:none!important}
 .match{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:40px}
@@ -407,7 +407,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pgrid button:hover img{transform:scale(1.25)}
 .pgrid button:hover{z-index:20!important}
 .pgrid button.on{box-shadow:0 0 0 1.5px rgba(11,11,12,.18);background:var(--soft)}
-@media (max-width:560px){.ibox{gap:18px}.ibox h1{font-size:44px}.pgrid{width:min(434px,90vw,calc((100dvh - 280px) * .78));margin:-22px 0}}
+@media (max-width:560px){.ibox{gap:18px}.ibox h1{font-size:44px}.pgrid{width:min(520px,100vw,calc(100dvh - 262px));margin:-30px 0}}
+@media (max-width:560px) and (max-height:600px){.intro .ibox h1{font-size:40px}.intro .ibox{gap:14px;padding-top:40px}}
 .intro{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;transition:opacity .6s var(--ease),visibility .6s}
 .intro.gone{opacity:0;visibility:hidden}
 .flyface{position:fixed;z-index:70;pointer-events:none;transform-origin:0 0;will-change:transform;filter:drop-shadow(0 10px 14px rgba(0,0,0,.14))}
@@ -1826,7 +1827,7 @@ $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
   function paint() {
     const R = grid.clientWidth / 2 || 190;
     // faces grow with the globe: about 5 across the middle
-    if (Math.abs(R - lastR) > 1) { lastR = R; const ns = Math.round(R * .34); ox *= ns / STEP; oy *= ns / STEP; STEP = ns; H = STEP * .866; grid.style.setProperty('--fs', Math.round(STEP * .97) + 'px'); for (const b of live.values()) b.remove(); live.clear(); }
+    if (Math.abs(R - lastR) > 1) { lastR = R; const ns = Math.round(R * .36); ox *= ns / STEP; oy *= ns / STEP; STEP = ns; H = STEP * .866; grid.style.setProperty('--fs', Math.round(STEP * .97) + 'px'); for (const b of live.values()) b.remove(); live.clear(); }
     const reach = R * 1.05 + STEP;
     const r0 = Math.floor((-oy - reach) / H), r1 = Math.ceil((-oy + reach) / H);
     const keep = new Set();
