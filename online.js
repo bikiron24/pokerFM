@@ -613,7 +613,7 @@ body.online .seat.human .av{cursor:pointer}
       meter('me', V.stream); V.on = true; voiceSync();
     } else { V.on = !V.on; V.stream.getAudioTracks().forEach(t => { t.enabled = V.on; }); if (V.on) voiceSync(); }
     b.classList.toggle('off', !V.on); b.classList.toggle('live', V.on); b.setAttribute('aria-label', V.on ? 'Mute your mic' : 'Turn on your mic');
-    sfx('tap'); buzz(10);
+    buzz(10);
   };
   // seat i on screen -> that player's peer id
   const seatPid = i => { const p = S.roster[(i + S.you) % S.roster.length]; return p ? (p.kind === 'guest' && p.conn ? p.conn.peer : p.pid) : null; };

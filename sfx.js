@@ -2,15 +2,20 @@
    Clips load after the first tap (browsers block sound until then). Missing clips fall back to a tiny synth blip. */
 (function (root) {
   const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'tap', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
-  const VOL = { deal: .55, shuffle: .7, chips: .6, rake: .6, check: .7, fold: .45, turn: .55, tap: .25, win: .7, chat: .5, join: .55, allin: .75, pick: .55, whoosh: .45, flip: .6, raise: .7, reveal: .6, lose: .5, bigwin: .75, start: .6, tick: .3, bell: .75, page: .7 };
+  /* kept soft on purpose: he asked for gentle, delightful sounds, nothing harsh */
+  const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .42, tick: .22, bell: .5, page: .8 };
   let ctx = null, master = null, on = true;
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}
   function init() {
     if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
-    NAMES.forEach(n => fetch('sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = .85;
+    /* softening chain: roll off the sharp top end and even out peaks */
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .5;
+    const cmp = ctx.createDynamicsCompressor(); cmp.threshold.value = -24; cmp.knee.value = 18; cmp.ratio.value = 3; cmp.attack.value = .004; cmp.release.value = .2;
+    master.connect(lp); lp.connect(cmp); cmp.connect(ctx.destination);
+    NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
   function blip(n) {
@@ -27,8 +32,9 @@
     if (!buf[n]) { if (n === 'win' || n === 'allin' || n === 'chat' || n === 'join') blip(n); return; }
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = buf[n]; s.playbackRate.value = (opt && opt.rate) || (n === 'deal' || n === 'chips' ? .94 + Math.random() * .12 : 1);
-    g.gain.value = VOL[n] * ((opt && opt.vol) || 1);
-    s.connect(g); g.connect(master); s.start();
+    const v = VOL[n] * ((opt && opt.vol) || 1), t = ctx.currentTime;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); // no clicky attack
+    s.connect(g); g.connect(master); s.start(t);
   }
   const sfx = (n, opt) => { try { play(n, opt); } catch (e) {} };
   sfx.at = (n, ms, opt) => setTimeout(() => sfx(n, opt), ms);
