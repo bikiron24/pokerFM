@@ -544,7 +544,7 @@ body.online .seat.human .av{cursor:pointer}
   }
   function endScreen(title, sub) {
     $('pTitle').textContent = title; $('pResume').textContent = 'Back to start'; $('pResume').onclick = () => leave();
-    $('pLeave').hidden = true; $('pause').classList.add('on');
+    $('pLeave').hidden = true; $('pause').classList.add('on', 'over');
     chatSys(sub);
   }
 

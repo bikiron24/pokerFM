@@ -251,11 +251,27 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .hint.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .hint::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-5.5px;background:#fff;transform:rotate(45deg);border-radius:2px;box-shadow:2px 2px 2px -1px rgba(0,0,0,.06)}
 /* pause */
-.pause{position:fixed;inset:0;z-index:300;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.pause{position:fixed;inset:0;z-index:300;background:rgba(255,255,255,.3);opacity:0;pointer-events:none;transition:opacity .22s var(--ease)}
 .pause.on{opacity:1;pointer-events:auto}
-.pbox{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.96);transition:transform .45s var(--spring)}
+/* small dropdown under the pause button */
+.pbox{position:absolute;top:calc(62px + env(safe-area-inset-top));right:14px;width:min(232px,calc(100vw - 28px));background:#fff;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 18px 50px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);transform:translateY(-6px) scale(.97);transform-origin:92% 0;transition:transform .3s var(--spring)}
 .pause.on .pbox{transform:none}
-.pbox h2{margin:0 0 8px;font-size:46px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.pbox h2{margin:2px 8px 2px;font-size:13px;font-weight:800;color:var(--mute);letter-spacing:0;line-height:1.4}
+.pbox .pill{height:44px;min-width:0;width:100%;padding:0 16px;border-radius:22px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px}
+.pill.blue{background:#0a7cff;color:#fff}
+.pbox [hidden]{display:none}
+.pill.blue svg{width:16px;height:16px;flex:none}
+.pbox .tgls{flex-direction:column;gap:0;margin-top:4px;padding:4px 6px 0;border-top:1px solid #f0f0f2}
+.pbox .toggle{flex-direction:row-reverse;justify-content:space-between;width:100%;height:40px;min-height:40px;color:var(--ink);font-size:15px}
+.pbox .sw{width:36px;height:22px;border-radius:11px}
+.pbox .sw::after{width:16px;height:16px}
+.pbox .toggle[aria-checked=true] .sw::after{transform:translateX(14px)}
+/* end of game keeps a centred card */
+.pause.over{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pause.over .pbox{top:50%;left:50%;right:auto;width:min(280px,calc(100vw - 40px));padding:22px 18px 18px;gap:10px;transform:translate(-50%,-50%) scale(.97);transform-origin:50% 50%}
+.pause.on.over .pbox{transform:translate(-50%,-50%)}
+.pause.over h2{font-size:30px;font-weight:900;color:var(--ink);letter-spacing:-.03em;text-align:center;margin:0 0 6px}
+.pause.over .pill{height:50px;font-size:16px}
 .pill{height:54px;min-width:210px;padding:0 26px;border-radius:27px;font-weight:900;font-size:17px;background:var(--soft);transition:transform .18s var(--ease)}
 .pill:active{transform:scale(.95)}
 .pill.dark{background:var(--ink);color:#fff}
@@ -431,7 +447,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
   <div class="pbox" id="pbox">
     <h2 id="pTitle">Paused</h2>
     <button class="pill dark" id="pResume">Resume</button>
-    <button class="pill" id="pAsk">Ask about this hand</button>
+    <button class="pill blue" id="pAsk"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.2l1.5 3.8 3.8 1.5-3.8 1.5L8 11.8 6.5 8 2.7 6.5 6.5 5z"/><path d="M13 10.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" opacity=".75"/></svg>Ask Poker</button>
     <button class="pill" id="pLeave" hidden>Leave game</button>
     <div class="tgls"><button class="toggle" id="pTips" role="switch" aria-checked="true"><span class="sw"></span>Tips</button><button class="toggle" id="pSound" role="switch" aria-checked="true"><span class="sw"></span>Sound</button><button class="toggle" id="pMusic" role="switch" aria-checked="false"><span class="sw"></span>Music</button></div>
   </div>
@@ -1124,7 +1140,7 @@ function togglePause() {
 $('pauseBtn').onclick = togglePause;
 $('pResume').onclick = togglePause;
 /* tapping anywhere on the pause screen except its buttons and switches resumes */
-$('pause').addEventListener('click', e => { if ($('pause').classList.contains('on') && !e.target.closest('button, a, input')) togglePause(); });
+$('pause').addEventListener('click', e => { const pz = $('pause'); if (pz.classList.contains('on') && !pz.classList.contains('over') && !e.target.closest('.pbox')) togglePause(); });
 $('pAsk').onclick = () => openAsk('This hand', defaultSugg());
 function syncTips() { $('pTips').setAttribute('aria-checked', tipsOn); }
 $('pTips').onclick = () => { tipsOn = !tipsOn; store.set('tips', tipsOn); if (tipsOn) { seen = new Set(); store.set('seen', []); } syncTips(); };
@@ -1544,12 +1560,12 @@ function gameOver() {
     $('pTitle').textContent = 'Out of chips';
     $('pResume').textContent = 'Play again';
     $('pAsk').style.display = 'none';
-    setPaused(true); $('pause').classList.add('on');
+    setPaused(true); $('pause').classList.add('on', 'over');
     const prev = $('pResume').onclick;
     $('pResume').onclick = () => {
       g.players.forEach(p => { p.stack = START; p.out = false; });
       $('pTitle').textContent = 'Paused'; $('pResume').textContent = 'Resume'; $('pAsk').style.display = '';
-      $('pResume').onclick = prev; $('pause').classList.remove('on'); setPaused(false); renderAll(); res();
+      $('pResume').onclick = prev; $('pause').classList.remove('on', 'over'); setPaused(false); renderAll(); res();
     };
   });
 }
