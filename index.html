@@ -497,6 +497,30 @@ html.c4 .card.sd.dim{color:#bcd3f7}html.c4 .card.sc.dim{color:#b7dcc7}
 html.dark .guide.pinned{box-shadow:-1px 0 0 var(--line)}
 html.dark .card{box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 16px -8px rgba(0,0,0,.6)}
 html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d4e 100%);box-shadow:0 0 0 9px #1a5134,0 14px 30px -16px rgba(0,0,0,.6)}
+/* phones: nothing cropped (Dec 21) */
+@media (max-width:760px){
+  .guide{top:calc(72px + env(safe-area-inset-top));max-height:none}
+  .guide.first{top:calc(12px + env(safe-area-inset-top));bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);max-height:none}
+  .guide.first .gok{margin:8px 24px 14px}
+  .glist{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:24px!important}
+}
+@media (max-width:520px){
+  .top .round{height:40px;border-radius:20px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.15;font-size:12.5px}
+  .top .round span{max-width:100%}
+}
+@media (max-width:560px) and (orientation:portrait){
+  .raise{display:flex;align-items:center;gap:8px;width:100%}
+  .raise.on{max-height:52px}
+  .raise .amt{flex:1;min-width:0}.raise .amt output{display:none}
+  .presets{flex:none;gap:6px}.presets button{flex:none;padding:0 12px;font-size:13px}
+  .presets button[data-p=min]{display:none}
+  .table .seat.north{margin-top:16px}
+  body.rz .bookbtn{opacity:0;pointer-events:none}
+  html.dark input[type=range]::-webkit-slider-runnable-track{background:#3a3b41}
+  html.dark input[type=range]::-moz-range-track{background:#3a3b41}
+  .table{transition:height .35s var(--ease)}
+  body.rz .table{height:min(calc(100dvh - 284px - env(safe-area-inset-top)),calc(var(--tw) / .56))}
+}
 </style>
 </head>
 <body>
@@ -948,7 +972,7 @@ function finishTurn(a) {
   const f = pending; pending = null; disarm(); hint.classList.remove('on');
   $('bar').classList.add('wait'); if ($('tip').classList.contains('on')) closeTip(); f(a);
 }
-function disarm() { armed = false; $('raise').classList.remove('on'); $('bRaise').classList.remove('armed'); if (g && g.stage === 'betting' && pending) $('bRaise').textContent = g.legal(0).isBet ? 'Bet' : 'Raise'; }
+function disarm() { armed = false; $('raise').classList.remove('on'); document.body.classList.remove('rz'); $('bRaise').classList.remove('armed'); if (g && g.stage === 'betting' && pending) $('bRaise').textContent = g.legal(0).isBet ? 'Bet' : 'Raise'; }
 function snapRaise(v) { const L = g.legal(0); if (v >= L.maxTo - 5) return L.maxTo; if (v <= L.minTo) return L.minTo; return Math.min(L.maxTo, Math.max(L.minTo, Math.round(v / 10) * 10)); }
 function raiseVal() { return snapRaise(+$('slider').value); }
 let lastRaiseV = 0;
@@ -997,7 +1021,7 @@ $('bFold').onclick = () => { pressSfx({ type: 'fold' }); finishTurn({ type: 'fol
 $('bCall').onclick = () => { pressSfx({ type: 'call' }); finishTurn({ type: 'call' }); };
 $('bRaise').onclick = () => {
   if (!pending) return;
-  if (!armed) { armed = true; $('raise').classList.add('on'); $('bRaise').classList.add('armed'); syncRaise(); return; }
+  if (!armed) { armed = true; $('raise').classList.add('on'); document.body.classList.add('rz'); $('bRaise').classList.add('armed'); syncRaise(); return; }
   const to = raiseVal(); pressSfx({ type: 'raise', to }); finishTurn({ type: 'raise', to });
 };
 $('slider').oninput = syncRaise;
