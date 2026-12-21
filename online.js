@@ -66,6 +66,7 @@ body.online .top .mark{visibility:hidden}
 #chatBtn svg{width:20px;height:20px}
 #micBtn{position:fixed;top:12px;left:68px;z-index:72;display:none}
 body.online #micBtn{display:grid}
+@media (max-width:520px){#chatBtn,#micBtn{width:40px;height:40px}#micBtn{left:64px}}
 #micBtn svg{width:20px;height:20px}
 #micBtn .x{display:none}#micBtn.off .x{display:block}
 #micBtn.live{background:var(--ink);color:#fff}
