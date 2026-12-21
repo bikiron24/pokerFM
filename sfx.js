@@ -3,7 +3,7 @@
 (function (root) {
   const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
   /* kept soft on purpose: he asked for gentle, delightful sounds, nothing harsh */
-  const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .42, tick: .22, bell: .5, page: .8 };
+  const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .6, tick: .22, bell: .5, page: .8 };
   let ctx = null, master = null, on = true;
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}
@@ -15,7 +15,7 @@
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .5;
     const cmp = ctx.createDynamicsCompressor(); cmp.threshold.value = -24; cmp.knee.value = 18; cmp.ratio.value = 3; cmp.attack.value = .004; cmp.release.value = .2;
     master.connect(lp); lp.connect(cmp); cmp.connect(ctx.destination);
-    NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
+    NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=4').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
   function blip(n) {
