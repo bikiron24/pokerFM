@@ -1557,7 +1557,7 @@ let MYFACE = store.get('myface', null); if (typeof MYFACE !== 'string' || !FACE_
 let AV = [store.get('av', 22)]; if (AV[0] === 80 && !MYFACE || typeof AV[0] !== 'number') AV[0] = 22;
 AV.push(...shuffled([...Array(80).keys()].filter(n => n !== AV[0])).slice(0, 5));
 { const used = new Set(); NAMES = ['You', ...AV.slice(1).map(f => { const n = nameForFace(f, used); used.add(n); return n; })]; if (typeof seats !== 'undefined') seats.forEach((s, i) => { const e = i && s.querySelector('.nm'); if (e) e.textContent = NAMES[i] || ''; }); }
-const avSrc = n => n === 80 ? (MYFACE || 'av/a22.webp?v=hd') : typeof n === 'string' ? (FACE_RE.test(n) ? n : 'av/a22.webp?v=hd') : 'av/a' + String(Math.max(0, Math.min(79, n | 0))).padStart(2, '0') + '.webp?v=hd';
+const avSrc = n => n === 80 ? (MYFACE || 'av/a22.webp?v=hd2') : typeof n === 'string' ? (FACE_RE.test(n) ? n : 'av/a22.webp?v=hd2') : 'av/a' + String(Math.max(0, Math.min(79, n | 0))).padStart(2, '0') + '.webp?v=hd2';
 const myFace = () => AV[0] === 80 && MYFACE ? MYFACE : AV[0];
 function paintFaces() { seats.forEach((s, i) => { s.querySelector('.av').innerHTML = '<img class="face" src="' + avSrc(AV[i]) + '" alt="" draggable="false">'; }); }
 /* haptics: vibrate where supported (Android); iOS 18+ gets a tick from a hidden switch */
