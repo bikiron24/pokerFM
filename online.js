@@ -144,13 +144,13 @@ body.online .seat.human .av{cursor:pointer}
   const joinCode = (qs.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   if (joinCode) { $('codeIn').value = joinCode; $('mJoin').classList.add('dark'); $('mBots').classList.remove('dark'); }
   $('play').onclick = () => {
-    $('modes').querySelector('.mface img').src = avSrc(AV[0]); $('mName').textContent = cleanName($('nameIn').value) || '';
+    $('modes').querySelector('.mface img').src = avSrc(AV[0]); $('mName').textContent = cleanName($('nameIn').value) || 'Guest';
     show('modes'); err(''); sfx('whoosh', { vol: .6 });
     anim($('modes'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 });
   };
   $('mBack').onclick = () => { show('pick0'); };
   $('mBots').onclick = () => { $('modes').querySelector('.mface img').src = avSrc(AV[0]); playBots(); };
-  const needName = () => { const n = cleanName($('nameIn').value); if (!n) { show('pick0'); const f = $('nameIn'); f.classList.add('show'); f.placeholder = 'Type your name first'; f.focus(); return null; } store.set('name', n); return n; };
+  const needName = () => { const n = cleanName($('nameIn').value); if (!n) return 'Guest ' + (10 + Math.floor(Math.random() * 90)); store.set('name', n); return n; };
   $('mHost').onclick = () => { const n = needName(); if (n) host(n); };
   const syncJoin = () => { const r = $('codeIn').value.trim().length >= 6; $('mJoin').classList.toggle('ready', r); $('mBots').classList.toggle('dark', !r); }; $('codeIn').addEventListener('input', syncJoin); syncJoin();
   $('joinForm').onsubmit = e => {

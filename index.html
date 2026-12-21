@@ -312,6 +312,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* name box on the face screen: shows once you pick a face */
 .ibox>#nameIn{width:min(210px,76vw);height:50px;margin:-8px 0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--spring),visibility .3s}
 .ibox>#nameIn.show{opacity:1;visibility:visible;transform:none}
+#play{transition:transform .18s var(--ease),background .25s,color .25s}
+#play:not(.dark){background:#fff;box-shadow:inset 0 0 0 1.5px #e2e2e6}
 .mname{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:-14px 0 4px}.mname:empty{display:none}
 .top #pauseBtn{margin-left:10px}
 #musBtn svg{width:17px;height:17px}
@@ -489,7 +491,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
         <div class="mres" id="mres"></div>
       </div></div>
     <input class="field" id="nameIn" maxlength="14" placeholder="Your name" autocomplete="nickname" spellcheck="false" enterkeyhint="go">
-    <button class="pill dark" id="play">Play</button>
+    <button class="pill" id="play">Play as guest</button>
   </div>
   <div class="ibox" id="modes" hidden>
     <button class="icon iback" id="mBack" aria-label="Back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
@@ -1618,7 +1620,11 @@ function pickFace(n) {
 }
 let pickerFocus = () => {};
 function showName() { const f = $('nameIn'); if (!f || f.classList.contains('show')) return; f.classList.add('show'); }
-$('nameIn').addEventListener('input', () => store.set('name', $('nameIn').value.trim().slice(0, 14)));
+/* the main Play button only shows once there's a name; until then it's a light "Play as guest" */
+function syncPlay() { const has = !!$('nameIn').value.trim(), b = $('play'); b.classList.toggle('dark', has); b.textContent = has ? 'Play' : 'Play as guest'; }
+$('nameIn').addEventListener('input', () => { store.set('name', $('nameIn').value.trim().slice(0, 14)); syncPlay(); });
+if (String(store.get('name', '')).trim()) { $('nameIn').value = store.get('name', ''); showName(); }
+syncPlay();
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('nameIn').blur(); $('play').click(); } });
 /* face picker: a round honeycomb like a watch's app grid; big in the middle, smaller toward the edge, drag to move */
 (function buildPicker() {
