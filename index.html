@@ -313,7 +313,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .ibox>#nameIn{display:none}
 .ibox>#nameIn.show{display:block}
 .ibox>#nameIn.show+#play{margin-top:0}
-#addName{background:#fff;box-shadow:inset 0 0 0 1.5px #e2e2e6;display:flex;align-items:center;justify-content:center;gap:7px}
+#addName{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px}
+#play:not(.dark){background:#fff;box-shadow:inset 0 0 0 1.5px #e2e2e6}
+#play{transition:transform .18s var(--ease),background .25s,color .25s,box-shadow .25s}
 #addName svg{width:18px;height:18px}
 #addName[hidden]{display:none}
 .mname{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:-14px 0 4px}.mname:empty{display:none}
@@ -494,7 +496,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
       </div></div>
     <button class="pill" id="addName" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>Add name</button>
     <input class="field" id="nameIn" maxlength="14" placeholder="Your name" autocomplete="nickname" spellcheck="false" enterkeyhint="go">
-    <button class="pill dark" id="play">Play as guest</button>
+    <button class="pill" id="play">Play as guest</button>
   </div>
   <div class="ibox" id="modes" hidden>
     <button class="icon iback" id="mBack" aria-label="Back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
@@ -1629,8 +1631,8 @@ function showName(focus) {
 function hideName() { if ($('nameIn').value.trim()) return; $('nameIn').classList.remove('show'); $('addName').hidden = false; }
 $('addName').onclick = () => showName(true);
 $('nameIn').addEventListener('blur', () => setTimeout(hideName, 150));
-/* the dark button plays as a guest until a name is typed, then just says Play */
-function syncPlay() { const has = !!$('nameIn').value.trim(); $('play').textContent = has ? 'Play' : 'Play as guest'; }
+/* Add name is the main (dark) button; Play as guest is the light one until a name is typed, then it becomes a dark Play */
+function syncPlay() { const has = !!$('nameIn').value.trim(); $('play').textContent = has ? 'Play' : 'Play as guest'; $('play').classList.toggle('dark', has); }
 $('nameIn').addEventListener('input', () => { store.set('name', $('nameIn').value.trim().slice(0, 14)); syncPlay(); });
 if (String(store.get('name', '')).trim()) { $('nameIn').value = store.get('name', ''); showName(); }
 syncPlay();
