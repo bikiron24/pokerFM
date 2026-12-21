@@ -1,7 +1,7 @@
 /* Poker FM sound effects: short clips made with ElevenLabs, played through WebAudio.
    Clips load after the first tap (browsers block sound until then). Missing clips fall back to a tiny synth blip. */
 (function (root) {
-  const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'tap', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
+  const NAMES = ['deal', 'shuffle', 'chips', 'rake', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'allin', 'pick', 'whoosh', 'flip', 'raise', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
   /* kept soft on purpose: he asked for gentle, delightful sounds, nothing harsh */
   const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .42, tick: .22, bell: .5, page: .8 };
   let ctx = null, master = null, on = true;

@@ -145,7 +145,7 @@ body.online .seat.human .av{cursor:pointer}
   if (joinCode) { $('codeIn').value = joinCode; $('mJoin').classList.add('dark'); $('mBots').classList.remove('dark'); }
   $('play').onclick = () => {
     $('modes').querySelector('.mface img').src = avSrc(AV[0]); $('mName').textContent = cleanName($('nameIn').value) || 'Guest';
-    show('modes'); err(''); sfx('whoosh', { vol: .6 });
+    show('modes'); err('');
     anim($('modes'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 });
   };
   $('mBack').onclick = () => { show('pick0'); };
@@ -649,7 +649,7 @@ body.online .seat.human .av{cursor:pointer}
 
   /* ---------- chat ---------- */
   const chatOpen = () => $('chat').classList.contains('on');
-  $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); sfx('whoosh', { vol: .4, rate: on ? 1.1 : .95 }); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
+  $('chatBtn').onclick = () => { const on = !chatOpen(); $('chat').classList.toggle('on', on); if (on) { $('chatBtn').classList.remove('unread'); $('cList').scrollTop = 1e6; if (matchMedia('(pointer:fine)').matches) $('cIn').focus(); } };
   $('cClose').onclick = () => $('chat').classList.remove('on');
   let sentAt = [];
   function say(text) {

@@ -1227,7 +1227,7 @@ musUI();
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
-  if (e.key === 'Escape') { if ($('sheet').classList.contains('on')) closeAsk(); else togglePause(); }
+  if (e.key === 'Escape') { const gd = $('guide'); if ($('sheet').classList.contains('on')) closeAsk(); else if (gd.classList.contains('open') && !gd.classList.contains('first')) openGuide(false); else togglePause(); }
   else if (e.key === 'p') togglePause();
   else if (e.key === 'f') finishTurn({ type: 'fold' });
   else if (e.key === 'c') finishTurn({ type: 'call' });
