@@ -258,6 +258,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pbox .pill{height:44px;min-width:0;width:100%;padding:0 16px;border-radius:22px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px}
 .pill.blue{background:#0a7cff;color:#fff}
 .pbox [hidden]{display:none}
+/* pause menu: Quit game (with a confirm step) instead of Resume; tapping outside resumes */
+.pause:not(.over) #pResume,.pause.over #pQuit,.pconf{display:none}
+.pbox.conf>:not(.pconf){display:none}
+.pbox.conf .pconf{display:flex;flex-direction:column;gap:6px}
+.pconf b{font-size:17px;font-weight:900;letter-spacing:-.01em;margin:4px 8px 0}
+.pconf span{font-size:13px;font-weight:700;color:var(--mute);margin:0 8px 6px}
 .pill.blue svg{width:16px;height:16px;flex:none}
 .pbox .tgls{flex-direction:column;gap:0;margin-top:4px;padding:4px 6px 0;border-top:1px solid #f0f0f2}
 .pbox .toggle{flex-direction:row-reverse;justify-content:space-between;width:100%;height:40px;min-height:40px;color:var(--ink);font-size:15px}
@@ -459,9 +465,10 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
   <div class="pbox" id="pbox">
     <h2 id="pTitle">Paused</h2>
     <button class="pill dark" id="pResume">Resume</button>
+    <button class="pill dark" id="pQuit">Quit game</button>
     <button class="pill blue" id="pAsk"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.2l1.5 3.8 3.8 1.5-3.8 1.5L8 11.8 6.5 8 2.7 6.5 6.5 5z"/><path d="M13 10.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" opacity=".75"/></svg>Ask Poker</button>
-    <button class="pill" id="pLeave" hidden>Leave game</button>
     <div class="tgls"><button class="toggle" id="pTips" role="switch" aria-checked="true"><span class="sw"></span>Tips</button><button class="toggle" id="pSound" role="switch" aria-checked="true"><span class="sw"></span>Sound</button><button class="toggle" id="pMusic" role="switch" aria-checked="false"><span class="sw"></span>Music</button></div>
+    <div class="pconf" id="pConf"><b id="pConfT">Quit this game?</b><span id="pConfS">You'll go back to the start.</span><button class="pill dark" id="pQuitYes">Quit</button><button class="pill" id="pQuitNo">Keep playing</button></div>
   </div>
 </div>
 <aside class="sheet" id="sheet" aria-label="Ask">
@@ -1147,6 +1154,7 @@ $('sClose').onclick = closeAsk;
 
 /* ---------- pause ---------- */
 function togglePause() {
+  $('pbox').classList.remove('conf');
   if ($('sheet').classList.contains('on')) return closeAsk();
   if (NET) { $('pause').classList.toggle('on'); return; }
   if (paused && !pausedByAsk) { $('pause').classList.remove('on'); setPaused(false); if (tipDone) $('tip').classList.add('on'); return; }
@@ -1154,6 +1162,9 @@ function togglePause() {
 }
 $('pauseBtn').onclick = togglePause;
 $('pResume').onclick = togglePause;
+$('pQuit').onclick = () => { $('pbox').classList.add('conf'); anim($('pbox'), [{ opacity: .6, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); };
+$('pQuitNo').onclick = () => $('pbox').classList.remove('conf');
+$('pQuitYes').onclick = () => { if (window.leaveGame) window.leaveGame(); else location.href = location.pathname; };
 /* tapping anywhere on the pause screen except its buttons and switches resumes */
 $('pause').addEventListener('click', e => { const pz = $('pause'); if (pz.classList.contains('on') && !pz.classList.contains('over') && !e.target.closest('.pbox')) togglePause(); });
 $('pAsk').onclick = () => openAsk('This hand', defaultSugg());

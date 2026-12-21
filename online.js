@@ -161,7 +161,7 @@ body.online .seat.human .av{cursor:pointer}
   };
   $('codeIn').oninput = () => { $('codeIn').value = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   $('lLeave').onclick = () => leave();
-  $('pLeave').onclick = () => leave();
+  window.leaveGame = leave;
   addEventListener('pagehide', () => { try { if (S.isHost) broadcast({ t: 'bye' }); else if (S.conn && S.conn.open) S.conn.send({ t: 'bye' }); } catch (e) {} });
   function leave() { try { if (S.isHost) broadcast({ t: 'bye' }); else if (S.conn && S.conn.open) S.conn.send({ t: 'bye' }); } catch (e) {} try { if (S.peer) S.peer.destroy(); } catch (e) {} location.href = location.pathname; }
   function busy(on, text) { ['mHost', 'mJoin', 'mBots'].forEach(id => { $(id).disabled = on; }); err(text || '', on); }
@@ -449,7 +449,7 @@ body.online .seat.human .av{cursor:pointer}
     AV = Array.from({ length: N }, (_, l) => P(l).face);
     g = new Poker.Game({ players: Array.from({ length: N }, (_, l) => ({ name: P(l).name, bot: P(l).bot, style: STYLES[1 + ((l + S.you) % N) % 5], stack: START })), sb: SB, bb: BB, dealer: loc(0) });
     NET = S.isHost ? hostNet : guestNet; NET.teach = !S.skip; tipsOn = !S.skip; seen = new Set();
-    $('pTips').hidden = true; $('pLeave').hidden = false; $('pResume').textContent = 'Back to the table'; $('pTitle').textContent = 'Menu';
+    $('pTips').hidden = true; $('pQuit').textContent = 'Leave game'; $('pConfT').textContent = 'Leave this table?'; $('pConfS').textContent = 'A bot plays your seat.'; $('pQuitYes').textContent = 'Leave'; $('pResume').textContent = 'Back to the table'; $('pTitle').textContent = 'Menu';
     buildTable(N); paintFaces(); renderAll(); voiceSeats(); voiceSync();
     const intro = $('intro');
     anim($('lobby'), [{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 260, fill: 'forwards' });
@@ -544,7 +544,7 @@ body.online .seat.human .av{cursor:pointer}
   }
   function endScreen(title, sub) {
     $('pTitle').textContent = title; $('pResume').textContent = 'Back to start'; $('pResume').onclick = () => leave();
-    $('pLeave').hidden = true; $('pause').classList.add('on', 'over');
+    $('pbox').classList.remove('conf'); $('pause').classList.add('on', 'over');
     chatSys(sub);
   }
 
