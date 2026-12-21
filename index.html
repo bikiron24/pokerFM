@@ -304,9 +304,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .top{position:relative}
 .top #muteBtn{margin-left:auto}
 .top #musBtn{margin-left:10px;position:relative}
-#muteBtn .soff,#muteBtn.muted .son{display:none}
-#muteBtn.muted .soff{display:block}
-#muteBtn.muted{background:var(--ink);color:#fff}
+#muteBtn .soff,#muteBtn.muted .son,#iMute .soff,#iMute.muted .son{display:none}
+#muteBtn.muted .soff,#iMute.muted .soff{display:block}
+#muteBtn.muted,#iMute.muted{background:var(--ink);color:#fff}
+.imute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2}
+.imute svg{width:18px;height:18px}
+/* name box on the face screen: shows once you pick a face */
+.ibox>#nameIn{width:min(210px,76vw);height:50px;margin:-8px 0;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s var(--ease),transform .4s var(--spring),visibility .3s}
+.ibox>#nameIn.show{opacity:1;visibility:visible;transform:none}
+.mname{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:-14px 0 4px}.mname:empty{display:none}
 .top #pauseBtn{margin-left:10px}
 #musBtn svg{width:17px;height:17px}
 #musBtn .eq{display:none;gap:2px;align-items:flex-end;height:14px}
@@ -345,7 +351,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* intro */
 .pick{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pick p{margin:0;font-weight:800;font-size:15px;color:var(--mute)}
-.pgrid{position:relative;width:min(434px,68vw,calc((100vh - 250px) * .7));min-width:min(250px,68vw);margin:-16px 0;aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
+.pgrid{position:relative;width:min(434px,68vw,calc((100vh - 300px) * .7));min-width:min(250px,68vw);margin:-16px 0;aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
 .pgrid.drag{cursor:grabbing}
 .match[hidden]{display:none!important}
 .match{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:40px}
@@ -369,7 +375,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pgrid button:hover img{transform:scale(1.25)}
 .pgrid button:hover{z-index:20!important}
 .pgrid button.on{box-shadow:0 0 0 1.5px rgba(11,11,12,.18);background:var(--soft)}
-@media (max-width:560px){.ibox{gap:18px}.ibox h1{font-size:44px}.pgrid{width:min(434px,90vw,calc((100dvh - 210px) * .78));margin:-22px 0}}
+@media (max-width:560px){.ibox{gap:18px}.ibox h1{font-size:44px}.pgrid{width:min(434px,90vw,calc((100dvh - 280px) * .78));margin:-22px 0}}
 .intro{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;transition:opacity .6s var(--ease),visibility .6s}
 .intro.gone{opacity:0;visibility:hidden}
 .flyface{position:fixed;z-index:70;pointer-events:none;transform-origin:0 0;will-change:transform;filter:drop-shadow(0 10px 14px rgba(0,0,0,.14))}
@@ -472,6 +478,7 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
   <button class="gok" id="gOk">Okay</button>
 </aside>
 <div class="intro" id="intro">
+  <button class="icon imute" id="iMute" aria-label="Mute" aria-pressed="false"><svg class="son" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg><svg class="soff" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.6 6.2l3.6 3.6M14.2 6.2l-3.6 3.6"/></svg></button>
   <div class="ibox">
     <div class="fan" id="fan"></div>
     <div class="brand"><h1>Poker FM</h1><span>by Bikiron</span></div>
@@ -481,12 +488,13 @@ button,a,.hole,input[type=range]{touch-action:manipulation}
         <input type="file" id="matchIn" accept="image/*" hidden>
         <div class="mres" id="mres"></div>
       </div></div>
+    <input class="field" id="nameIn" maxlength="14" placeholder="Your name" autocomplete="nickname" spellcheck="false" enterkeyhint="go">
     <button class="pill dark" id="play">Play</button>
   </div>
   <div class="ibox" id="modes" hidden>
     <button class="icon iback" id="mBack" aria-label="Back"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
     <div class="mface"><img alt="" draggable="false"></div>
-    <input class="field" id="nameIn" maxlength="14" placeholder="Your name" autocomplete="nickname" spellcheck="false">
+    <b class="mname" id="mName"></b>
     <div class="mbtns">
       <button class="pill dark" id="mBots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11" rx="4"/><path d="M12 7.5V4.5M9.5 12.5v1M14.5 12.5v1"/></svg>Play with bots</button>
       <button class="pill" id="mHost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>Host a game</button>
@@ -1191,7 +1199,7 @@ $('mOn').onclick = () => { if (sfx.on()) musSet(!MUS.on); };
 /* sound off = music off too: the music button and switch are greyed out until sound comes back */
 function syncMute() {
   const m = !sfx.on(), b = $('muteBtn'); if (!b) return;
-  b.classList.toggle('muted', m); b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Unmute' : 'Mute');
+  [b, $('iMute')].forEach(x => { if (!x) return; x.classList.toggle('muted', m); x.setAttribute('aria-pressed', m); x.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); });
   $('musBtn').disabled = m; $('pMusic').disabled = m; $('pSound').setAttribute('aria-checked', !m);
   if (m && $('musPop').classList.contains('on')) { $('musPop').classList.remove('on'); $('musBtn').setAttribute('aria-expanded', false); }
 }
@@ -1200,7 +1208,7 @@ function setSound(on) {
   else { sfx.set(true); if (store.get('muteMusic', false)) musSet(true); }
   syncMute();
 }
-$('muteBtn').onclick = () => { setSound(!sfx.on()); if (sfx.on()) sfx('tap'); };
+$('muteBtn').onclick = $('iMute').onclick = () => { setSound(!sfx.on()); if (sfx.on()) sfx('tap'); };
 syncMute();
 $('mShuf').onclick = () => { if (MUS.on) musNext(true); };
 const mVolUI = () => { const v = $('mVol').value; $('mVol').style.setProperty('--p', v + '%'); };
@@ -1609,6 +1617,9 @@ function pickFace(n) {
   document.querySelectorAll('#pgrid button,#mres button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
 }
 let pickerFocus = () => {};
+function showName() { const f = $('nameIn'); if (!f || f.classList.contains('show')) return; f.classList.add('show'); }
+$('nameIn').addEventListener('input', () => store.set('name', $('nameIn').value.trim().slice(0, 14)));
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('nameIn').blur(); $('play').click(); } });
 /* face picker: a round honeycomb like a watch's app grid; big in the middle, smaller toward the edge, drag to move */
 (function buildPicker() {
   // an endless honeycomb: the 80 faces repeat as a 10 x 8 tile in every direction, so dragging never hits an edge
@@ -1661,11 +1672,11 @@ let pickerFocus = () => {};
   grid.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); ox = drag.ox + dx; oy = drag.oy + dy; paint(); });
   const end = e => {
     if (!drag) return; drag = null; grid.classList.remove('drag');
-    if (moved < 6) { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.closest('#pgrid button'); if (b) { pickFace(+b.dataset.n); centerOn(b); } }
+    if (moved < 6) { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.closest('#pgrid button'); if (b) { pickFace(+b.dataset.n); centerOn(b); showName(); } }
   };
   grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', () => { drag = null; grid.classList.remove('drag'); });
   grid.addEventListener('wheel', e => { e.preventDefault(); grid.classList.remove('ease'); ox -= e.deltaX; oy -= e.deltaY; paint(); }, { passive: false });
-  grid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const b = e.target.closest('button'); if (b) { e.preventDefault(); pickFace(+b.dataset.n); centerOn(b); } } });
+  grid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const b = e.target.closest('button'); if (b) { e.preventDefault(); pickFace(+b.dataset.n); centerOn(b); showName(); } } });
   function centerOn(b) { grid.classList.add('ease'); ox = -b._p[0]; oy = -b._p[1]; paint(); }
   // jump to the nearest copy of face n
   pickerFocus = n => {
