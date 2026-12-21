@@ -197,6 +197,7 @@ body.online .seat.human .av{cursor:pointer}
     $('lWait').textContent = S.isHost ? (S.roster.length < 2 ? 'Share the code, or add a bot' : '') : 'Waiting for ' + S.roster[0].name + ' to start';
   }
   function enterLobby() {
+    musOnline();
     document.body.classList.add('online'); show('lobby'); busy(false); sfx('whoosh', { vol: .6 });
     anim($('lobby'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 });
     history.replaceState(null, '', location.pathname + '?join=' + S.code + (qs.get('peer') ? '&peer=' + qs.get('peer') : ''));
@@ -234,7 +235,7 @@ body.online .seat.human .av{cursor:pointer}
     if (S.beat) return;
     S.beat = setInterval(() => {
       if (!S.isHost) return;
-      broadcast({ t: 'ping' });
+      broadcast({ t: 'ping' }); if ((S.beatN = (S.beatN || 0) + 1) % 4 === 0) musTell();
       S.roster.filter(p => p.kind === 'guest' && p.conn && Date.now() - p.seen > 10000).forEach(p => hostLost(p.conn));
       S.knocks.filter(w => Date.now() - w.seen > 10000).forEach(w => hostLost(w.conn));
       S.knocks.forEach(w => sendTo(w, { t: 'ping' }));
@@ -243,8 +244,24 @@ body.online .seat.human .av{cursor:pointer}
   const guests = () => S.roster.filter(p => p.kind === 'guest' && p.conn && p.conn.open);
   const sendTo = (p, m) => { try { if (p.conn && p.conn.open) p.conn.send(m); } catch (e) {} };
   const broadcast = m => guests().forEach(p => sendTo(p, m));
+  /* shared music: the host keeps the table's song (MUS.shared) and tells everyone; anyone can start, skip or move it on */
+  const musTell = () => { if (S.isHost && MUS.shared) broadcast({ t: 'mus', n: MUS.shared.n, pos: (Date.now() - MUS.shared.start) / 1000 }); };
+  function hostPick(why, n) {
+    const sh = MUS.shared;
+    if (sh && (why === 'start' || (why === 'next' && sh.n !== n) || (why === 'shuffle' && Date.now() - (S.musPicked || 0) < 1500))) return musTell();
+    let m; do { m = Math.floor(Math.random() * SONGS.length); } while (sh && m === sh.n && SONGS.length > 1);
+    S.musPicked = Date.now(); window.musShared(m, 0); musTell();
+  }
+  function musOnline() {
+    if (MUS.net) return;
+    MUS.net = { pick(why, n) { if (S.isHost) hostPick(why, n); else if (S.conn && S.conn.open) S.conn.send({ t: 'mpick', why, n }); } };
+    // the host's song becomes the table's song; a guest with music on asks the table to play
+    if (S.isHost && MUS.on && MUS.cur >= 0 && !MUS.el.paused) MUS.shared = { n: MUS.cur, start: Date.now() - MUS.el.currentTime * 1000 };
+    else if (MUS.on) MUS.net.pick('start', -1);
+    musUI();
+  }
   const pub = () => S.roster.map(p => ({ name: p.name, face: p.face, bot: p.kind === 'bot', pid: p.kind === 'me' ? S.vpeer && S.vpeer.id : p.kind === 'guest' && p.conn ? p.conn.peer : p.pid || null }));
-  function hostLobby(popIdx) { setTimeout(voiceSync, 0); S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'lobby', players: pub(), you: k, pop: popIdx, skip: !!S.skip }); }); renderLobby(popIdx); }
+  function hostLobby(popIdx) { setTimeout(voiceSync, 0); setTimeout(musTell, 0); S.roster.forEach((p, k) => { if (p.kind === 'guest') sendTo(p, { t: 'lobby', players: pub(), you: k, pop: popIdx, skip: !!S.skip }); }); renderLobby(popIdx); }
   function hostData(conn, m) {
     if (!m || typeof m !== 'object') return;
     const k = S.roster.findIndex(p => p.conn === conn);
@@ -275,6 +292,7 @@ body.online .seat.human .av{cursor:pointer}
       else { const f = S.arm[k]; if (f) f(); else S.early[k] = S.early[k] || { n: m.n }; }
       return;
     }
+    if (m.t === 'mpick') { if (k >= 0) hostPick(String(m.why), m.n | 0); return; }
     if (m.t === 'chat') {
       const p = S.roster[k], now = Date.now(); p.chat = (p.chat || []).filter(t => now - t < 5000);
       if (p.chat.length >= 5) return; p.chat.push(now);
@@ -367,6 +385,8 @@ body.online .seat.human .av{cursor:pointer}
     }
     if (m.t === 'start') { S.started = true; S.skip = !!m.skip; S.roster = cleanPlayers(m.players); S.you = m.you; begin(S.roster); return; }
     if (m.t === 'chat') { chatIn(m); return; }
+    if (m.t === 'mus') { window.musShared(m.n, m.pos); return; }
+    if (m.t === 'mpick') return;
     if (m.t === 'left') { const p = S.roster[m.k | 0]; if (p) p.bot = true; return; }
     // game stream: hand / street / act / over, used strictly in order; tagged with which host sent it
     m._g = S.gen;

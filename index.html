@@ -458,6 +458,11 @@ html.dark #mHost:not(.dark),html.dark #mBots:not(.dark),html.dark #codeIn{box-sh
 html.dark .table{--card:#fff;--ink:#0b0b0c;--on:#fff;--mute:#8a8a90;--soft:#f4f4f6;--line:#e9e9ec;color:#0b0b0c}
 html.dark .table .tag:not(.light),html.dark .table .bank .amt{box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
 html.dark .table .hand{color:#a3a3ab}
+/* dimmed cards in the guide are solid, not see-through, so overlapping cards don't show patches */
+:is(.guide,.guide.first) .grow .mini .card.dim{opacity:1;background:#f0f0f2;color:#c4c4ca;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+:is(.guide,.guide.first) .grow .mini .card.dim.red{color:#f3b3b0}
+html.dark :is(.guide,.guide.first) .grow .mini .card.dim{background:#34353a;color:#606168;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+html.dark :is(.guide,.guide.first) .grow .mini .card.dim.red{color:#7a4442}
 html.dark .guide.pinned{box-shadow:-1px 0 0 var(--line)}
 html.dark .card{box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 16px -8px rgba(0,0,0,.6)}
 html.dark .felt{box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(0,0,0,.6)}
@@ -494,7 +499,7 @@ html.dark .felt{box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(0,0,0,.6)}
   <div class="mrow msnd"><button class="toggle" id="mSnd" role="switch" aria-checked="true"><span class="sw"></span>Sound</button></div>
   <div class="mmus" id="mMus">
   <div class="mrow"><button class="toggle" id="mOn" role="switch" aria-checked="false"><span class="sw"></span>Jazz</button><button class="mshuf" id="mShuf" aria-label="Shuffle to another song"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h2.2c1.6 0 2.6.8 3.5 2.2l1.6 2.6c.9 1.4 1.9 2.2 3.5 2.2H14M2 11.5h2.2c1 0 1.7-.3 2.3-.9M9.5 5.4c.6-.6 1.3-.9 2.3-.9H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2"/></svg>Shuffle</button></div>
-  <div class="mnow"><b id="mTitle">Off</b><span>Kevin MacLeod</span></div>
+  <div class="mnow"><b id="mTitle">Off</b><span id="mBy">Kevin MacLeod</span></div>
   <div class="mvol"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h2.2L7.6 3.2c.4-.3.9 0 .9.4v8.8c0 .5-.5.7-.9.4L4.2 10H2a.8.8 0 0 1-.8-.8V6.8C1.2 6.4 1.6 6 2 6z"/></svg><input type="range" id="mVol" min="0" max="100" step="1" value="50" aria-label="Music volume"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6h2.2L7.6 3.2c.4-.3.9 0 .9.4v8.8c0 .5-.5.7-.9.4L4.2 10H2a.8.8 0 0 1-.8-.8V6.8C1.2 6.4 1.6 6 2 6z" fill="currentColor" stroke="none"/><path d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.8a6 6 0 0 1 0 8.4"/></svg></div>
   <p class="mcred">Music by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   </div>
@@ -1214,7 +1219,7 @@ $('pSound').setAttribute('aria-checked', sfx.on());
 $('pSound').onclick = () => setSound(!sfx.on());
 /* ---------- background jazz: Kevin MacLeod (incompetech.com), CC BY 4.0 ---------- */
 const SONGS = ["Airport Lounge", "As I Figure", "Backbay Lounge", "Backed Vibes Clean", "Bass Walker", "Bossa Antigua", "Cool Vibes", "Dances and Dames", "Easy Lemon", "George Street Shuffle", "I Knew a Guy", "Jazz Brunch", "Laid Back Guitars", "Late Night Radio", "Lobby Time", "Local Forecast - Elevator", "Night on the Docks - Sax", "Sincerely", "Slow Burn", "Smooth Lovin"];
-const MUS = { el: new Audio(), on: false, queue: [], i: -1, vol: .3, fade: 0 };
+const MUS = { el: new Audio(), on: false, queue: [], i: -1, cur: -1, vol: .3, fade: 0, net: null, shared: null, optOut: false };
 MUS.el.preload = 'none'; MUS.el.volume = 0;
 /* volume goes through a Web Audio gain because iPhones ignore audio.volume */
 let MAC = null, MG = null;
@@ -1230,15 +1235,18 @@ function musFade(to, ms, then) {
   MUS.fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); musVolSet(from + (to - from) * k); if (k >= 1) { clearInterval(MUS.fade); then && then(); } }, 30);
 }
 function musNext(skip) {
+  if (MUS.net) return MUS.net.pick(skip ? 'shuffle' : 'next', MUS.cur);
   if (!MUS.queue.length || MUS.i >= MUS.queue.length - 1) { const last = MUS.queue[MUS.i]; MUS.queue = [...SONGS.keys()]; for (let k = MUS.queue.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [MUS.queue[k], MUS.queue[j]] = [MUS.queue[j], MUS.queue[k]]; } if (MUS.queue[0] === last) MUS.queue.push(MUS.queue.shift()); MUS.i = -1; }
   const n = MUS.queue[++MUS.i];
-  const go = () => { MUS.el.src = 'music/j' + String(n).padStart(2, '0') + '.mp3'; MUS.el.play().then(() => musFade(MUS.vol, 900)).catch(() => {}); musUI(); };
+  const go = () => { MUS.cur = n; MUS.el.src = 'music/j' + String(n).padStart(2, '0') + '.mp3'; MUS.el.play().then(() => musFade(MUS.vol, 900)).catch(() => {}); musUI(); };
   if (skip && !MUS.el.paused) musFade(0, 350, go); else { musVolSet(0); go(); }
 }
 function musSet(on) {
   MUS.on = on; store.set('music', on);
   if (on) musAudio();
-  if (on) { if (MUS.el.src && MUS.i >= 0) { MUS.el.play().then(() => musFade(MUS.vol, 700)).catch(() => {}); } else musNext(); }
+  if (!on && MUS.net) MUS.optOut = true;
+  if (on && MUS.net) { MUS.optOut = false; if (MUS.shared) musSync(); else MUS.net.pick('start', -1); }
+  else if (on) { if (MUS.el.src && MUS.cur >= 0) { MUS.el.play().then(() => musFade(MUS.vol, 700)).catch(() => {}); } else musNext(); }
   else musFade(0, 500, () => MUS.el.pause());
   musUI();
 }
@@ -1246,9 +1254,36 @@ function musUI() {
   syncMute();
   $('muteBtn').classList.toggle('on', MUS.on); $('mOn').setAttribute('aria-checked', MUS.on); $('mShuf').disabled = !MUS.on;
   const pm = $('pMusic'); if (pm) pm.setAttribute('aria-checked', MUS.on);
-  $('mTitle').textContent = MUS.on && MUS.i >= 0 ? SONGS[MUS.queue[MUS.i]] : 'Off';
+  $('mTitle').textContent = MUS.on && MUS.cur >= 0 ? SONGS[MUS.cur] : 'Off';
+  $('mBy').textContent = MUS.net ? 'Kevin MacLeod · same song for the whole table' : 'Kevin MacLeod';
 }
 MUS.el.addEventListener('ended', () => { if (MUS.on) musNext(); });
+/* online: the whole table hears the same song at the same spot. online.js sets MUS.net (pick asks the host to start,
+   skip or move on) and calls musShared(n, pos) with the host's song and how far in it is. MUS.shared keeps it on this
+   device's clock. Anyone who hasn't turned their music off joins in; turning it off only mutes it for you. */
+const musUrl = n => 'music/j' + String(n).padStart(2, '0') + '.mp3';
+function musSync() {
+  const sh = MUS.shared; if (!sh || !MUS.on || !sfx.on()) return musUI();
+  const at = () => (Date.now() - sh.start) / 1000;
+  if (MUS.cur !== sh.n || !MUS.el.src) {
+    const go = () => {
+      MUS.cur = sh.n; MUS.el.src = musUrl(sh.n);
+      const seek = () => { MUS.el.removeEventListener('loadedmetadata', seek); const p = at(); if (isFinite(MUS.el.duration) && p > MUS.el.duration - 1) { if (MUS.net) MUS.net.pick('next', sh.n); return; } try { if (p > .5) MUS.el.currentTime = p; } catch (e) {} };
+      MUS.el.addEventListener('loadedmetadata', seek);
+      MUS.el.play().then(() => musFade(MUS.vol, 900)).catch(() => {}); musUI();
+    };
+    if (!MUS.el.paused) musFade(0, 350, go); else { musVolSet(0); go(); }
+  } else if (MUS.el.paused) { try { MUS.el.currentTime = at(); } catch (e) {} MUS.el.play().then(() => musFade(MUS.vol, 700)).catch(() => {}); }
+  else if (MUS.el.readyState >= 1 && at() < MUS.el.duration && Math.abs(MUS.el.currentTime - at()) > 1.2) { try { MUS.el.currentTime = at(); } catch (e) {} }
+  musUI();
+}
+window.musShared = (n, pos) => {
+  n = n | 0; pos = Math.max(0, +pos || 0); if (n < 0 || n >= SONGS.length) return;
+  const was = MUS.shared, start = Date.now() - pos * 1000;
+  MUS.shared = { n, start: was && was.n === n && Math.abs(was.start - start) < 1200 ? was.start : start };
+  if (!MUS.on && !MUS.optOut && sfx.on() && (!was || was.n !== n)) return musSet(true);
+  musSync();
+};
 MUS.el.addEventListener('error', () => { if (MUS.on) setTimeout(() => musNext(), 800); });
 /* one button in the top bar for sound and music: it opens a small menu with a Sound switch and the music controls */
 $('muteBtn').onclick = e => { e.stopPropagation(); const on = !$('musPop').classList.contains('on'); $('musPop').classList.toggle('on', on); $('muteBtn').setAttribute('aria-expanded', on); };
