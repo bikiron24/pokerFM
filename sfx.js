@@ -9,17 +9,19 @@
   let ctx = null, master = null, on = true;
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}
+  function unlock() { try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) {} }
   function init() {
-    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') { ctx.resume().catch(() => {}); unlock(); } return; }
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = .85;
     /* softening chain: roll off the sharp top end and even out peaks */
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .5;
     const cmp = ctx.createDynamicsCompressor(); cmp.threshold.value = -24; cmp.knee.value = 18; cmp.ratio.value = 3; cmp.attack.value = .004; cmp.release.value = .2;
     master.connect(lp); lp.connect(cmp); cmp.connect(ctx.destination);
+    unlock(); if (ctx.state !== 'running') ctx.resume().catch(() => {});
     NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=4').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
   }
-  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
   function blip(n) {
     const f = { win: [523, 659, 784], allin: [196, 262, 330], chat: [880], join: [587, 784] }[n] || [440];
     f.forEach((hz, k) => {
@@ -29,6 +31,7 @@
     });
   }
   function play(n, opt) {
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
     if (!on || !ctx || ctx.state !== 'running' || OFF.has(n)) return;
     const now = performance.now(); if (last[n] && now - last[n] < 45) return; last[n] = now;
     if (!buf[n]) { if (n === 'win' || n === 'allin' || n === 'chat' || n === 'join') blip(n); return; }

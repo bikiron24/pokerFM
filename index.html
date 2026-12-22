@@ -106,7 +106,7 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .icon:active{transform:scale(.92)}
 .icon svg{width:16px;height:16px}
 .stage{display:grid;place-items:center;padding:20px 12px 0;container-type:inline-size}
-.table{position:relative;width:min(94cqw,calc((100dvh - 230px)*1.75),980px);aspect-ratio:1.75}
+.table{position:relative;width:min(94cqw,calc((100dvh - 210px)*1.75),calc(980px * var(--u)));aspect-ratio:1.75}
 .felt{position:absolute;inset:13% 11%;border-radius:999px;background:var(--soft);transition:box-shadow .4s}
 /* trying a real-table look: dark green felt with a dark rail */
 .felt{background:radial-gradient(130% 130% at 50% 45%,#2f9460 0%,#2a8656 100%);box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(20,60,40,.35)}
@@ -117,10 +117,10 @@ html,body{overflow-x:clip} /* hidden chip stacks on phones must not make the pag
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
 .board{display:flex;gap:6px;min-height:calc(var(--cb)*1.4);--cw:var(--cb)}
 .slot{width:var(--cb);height:calc(var(--cb)*1.4);border-radius:calc(var(--cb)*.22);border:1.5px dashed #dedee2}
-.pot{font-weight:900;font-size:18px;letter-spacing:-.01em;height:30px;padding:0 14px;border-radius:15px;background:var(--card);display:flex;align-items:center;gap:7px;transition:opacity .3s,transform .4s var(--spring)}
+.pot{font-weight:900;font-size:calc(18px * var(--u));letter-spacing:-.01em;height:30px;padding:0 14px;border-radius:15px;background:var(--card);display:flex;align-items:center;gap:7px;transition:opacity .3s,transform .4s var(--spring)}
 .pot.empty{opacity:0;transform:scale(.8)}
 .chip{width:10px;height:10px;border-radius:50%;border:2.5px solid var(--ink);flex:none}
-:root{--cb:clamp(36px,5vw,50px);--cm:clamp(42px,5.6vw,56px)}
+:root{--u:1;--cb:calc(clamp(36px,5vw,50px) * var(--u));--cm:calc(clamp(42px,5.6vw,56px) * var(--u))}
 .card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.22);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.06),0 8px 16px -8px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--cw)*.04);flex:none;position:relative}
 .card b{font-weight:900;font-size:calc(var(--cw)*.46);line-height:1;letter-spacing:-.04em}
 .card svg{width:calc(var(--cw)*.34);height:calc(var(--cw)*.34);fill:currentColor}
@@ -138,24 +138,24 @@ html,body{overflow-x:clip} /* hidden chip stacks on phones must not make the pag
 .seat{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .4s}
 .seat.out,.seat.folded{opacity:.32}
 .av{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--on);display:grid;place-items:center;position:relative;isolation:isolate;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
-.bot .av,.me .av{background:transparent;width:56px;height:56px}
-.av img.face{width:70px;height:70px;margin:-8px -7px -6px;pointer-events:none;-webkit-user-drag:none}
-.bot .av svg{width:54px;height:54px;margin:-3px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.08))}
+.bot .av,.me .av{background:transparent;width:calc(56px * var(--u));height:calc(56px * var(--u))}
+.av img.face{width:calc(70px * var(--u));height:calc(70px * var(--u));margin:calc(-8px * var(--u)) calc(-7px * var(--u)) calc(-6px * var(--u));pointer-events:none;-webkit-user-drag:none}
+.bot .av svg{width:calc(54px * var(--u));height:calc(54px * var(--u));margin:-3px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.08))}
 .stk{display:flex;flex-direction:column-reverse;align-items:center;padding-top:2px}
 .ch{width:var(--s,18px);height:var(--s,18px);border-radius:50%;background:var(--chip) center/100% 100% no-repeat;flex:none;display:block;filter:drop-shadow(0 1.5px 1.5px rgba(40,30,60,.22))}
 .ch+.ch{margin-bottom:calc(var(--s,18px) * -.94)}
 .bank .stk{flex-direction:row}
 .bank .ch+.ch{margin:0 0 0 calc(var(--s,18px) * -.5)}
-.bank{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;--s:22px;transition:opacity .4s;cursor:default;padding:6px}
+.bank{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;--s:calc(22px * var(--u));transition:opacity .4s;cursor:default;padding:6px}
 .bank .ch{transition:transform .35s var(--spring)}
 .bank:hover .ch,.bank.peek .ch{transform:translate(calc(var(--k) * 3px),-2px)}
 .bank .amt{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translate(-50%,4px) scale(.92);background:var(--ink);color:var(--on);font-weight:900;font-size:13px;height:26px;padding:0 10px;border-radius:13px;display:flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--spring)}
 .bank:hover .amt,.bank.peek .amt{opacity:1;transform:translate(-50%,0) scale(1)}
 .bank .stk{padding:0}
 .bank.hide{opacity:0;pointer-events:none}
-.lot{display:flex;gap:16px;align-items:flex-end;--s:46px;padding:10px;cursor:pointer}
+.lot{display:flex;gap:calc(16px * var(--u));align-items:flex-end;--s:calc(46px * var(--u));padding:10px;cursor:pointer}
 .lot>div{display:flex;flex-direction:column;align-items:center;gap:8px}
-.lot b{font-weight:900;font-size:16px;line-height:1}
+.lot b{font-weight:900;font-size:calc(16px * var(--u));line-height:1}
 .lot small{font-weight:700;font-size:11px;color:var(--mute);margin-top:-4px}
 .teach{transition:transform .8s var(--ease)}
 .seat .bank{transform:none;position:absolute;top:34px;left:calc(100% - 2px);z-index:1}
@@ -177,22 +177,22 @@ html,body{overflow-x:clip} /* hidden chip stacks on phones must not make the pag
 .seat.dealer.turn .tag{opacity:0!important}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes ping{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1.18);opacity:0}}
-.nm{font-weight:900;font-size:14px;letter-spacing:-.01em;line-height:1.1}
-.st{font-weight:700;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.1}
+.nm{font-weight:900;font-size:calc(14px * var(--u));letter-spacing:-.01em;line-height:1.1}
+.st{font-weight:700;font-size:calc(13px * var(--u));color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.1}
 .tag{position:absolute;top:-38px;height:22px;padding:0 9px;border-radius:11px;background:var(--ink);color:var(--on);font-weight:800;font-size:12px;display:flex;align-items:center;white-space:nowrap;opacity:0;transform:translateY(4px) scale(.9);transition:opacity .25s,transform .35s var(--spring);pointer-events:none}
 .tag.on{opacity:1;transform:none}
 .tag.light{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.hole{display:flex;gap:2px;position:absolute;--cw:20px}
+.hole{display:flex;gap:2px;position:absolute;--cw:calc(20px * var(--u))}
 .bot .hole{left:calc(100% + 1px);top:2px}
 .bot.left .hole{left:auto;right:calc(100% + 1px)}
 .bot .hole .card:nth-child(2){margin-left:-8px}
-.bot .hole.shown{--cw:34px;gap:3px;top:-8px}
+.bot .hole.shown{--cw:calc(34px * var(--u));gap:3px;top:-8px}
 .bot .hole.shown .card:nth-child(2){margin-left:0}
 .me{flex-direction:row;gap:12px;align-items:center}
 .me .hole{position:static;--cw:var(--cm);gap:6px}
 @media (max-width:760px){.bot .hole:not(.shown),.bot .bank{visibility:hidden}}
 .me .who{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-.hand{position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;font-weight:800;font-size:13px;color:var(--mute);transition:opacity .3s}
+.hand{position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;font-weight:800;font-size:calc(13px * var(--u));color:var(--mute);transition:opacity .3s}
 .bet{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;height:26px;padding:0 10px 0 8px;border-radius:13px;background:var(--card);transition:opacity .25s,transform .35s var(--spring)}
 .bet.empty{opacity:0;transform:translate(-50%,-50%) scale(.7)}
 .bet .chip{width:9px;height:9px;border-width:2.5px}
@@ -522,6 +522,11 @@ html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d
   .table{transition:height .35s var(--ease)}
   body.rz .table{height:min(calc(100dvh - 284px - env(safe-area-inset-top)),calc(var(--tw) / .56))}
 }
+/* big screens: the whole table scales up (Dec 22) */
+.tag,.dtag{font-size:calc(12px * var(--u));height:calc(22px * var(--u));border-radius:calc(11px * var(--u))}.bet{font-size:calc(14px * var(--u))}
+@media (min-width:1360px) and (min-height:860px){:root{--u:1.2}}
+@media (min-width:1640px) and (min-height:1000px){:root{--u:1.45}}
+@media (min-width:2200px) and (min-height:1300px){:root{--u:1.8}}
 </style>
 </head>
 <body>
@@ -627,7 +632,7 @@ html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d
   </div>
 </div>
 <script src="engine.js"></script>
-<script src="sfx.js"></script>
+<script src="sfx.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SUIT = {
@@ -1397,11 +1402,12 @@ addEventListener('keydown', e => {
 
 
 /* ---------- first-run teaching props ---------- */
+const U = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
 function teachDeck() {
   const w = document.createElement('div'); w.className = 'tdeck';
   const felt = document.querySelector('.felt').getBoundingClientRect(), gap = 4;
   const port = portrait.matches;
-  const cw = port ? Math.min(30, (felt.height * .86 - 12 * gap) / 13 / 1.4, (felt.width * .8 - 3 * gap) / 4) : Math.min(40, (felt.width * .86 - 12 * gap) / 13, (felt.height * .8 - 3 * gap) / 4 / 1.4);
+  const cw = port ? Math.min(30, (felt.height * .86 - 12 * gap) / 13 / 1.4, (felt.width * .8 - 3 * gap) / 4) : Math.min(40 * U(), (felt.width * .86 - 12 * gap) / 13, (felt.height * .8 - 3 * gap) / 4 / 1.4);
   w.style.setProperty('--cw', Math.floor(cw) + 'px');
   for (const st of ['s', 'h', 'd', 'c']) for (let r = 2; r <= 14; r++) w.appendChild(cardEl({ r, s: st }));
   return w;
@@ -1413,7 +1419,7 @@ async function gatherDeck() {
   const tr = t.getBoundingClientRect(), cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
   const cards = [...grid.children], cw = parseFloat(grid.style.getPropertyValue('--cw'));
   const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cb')) || 48;
-  const target = Math.min(48, Math.max(40, scale)) / cw;
+  const target = Math.min(48, Math.max(40, scale)) * U() / cw;
   // 1. sweep every card into one pile at the center
   await Promise.all(cards.map((el, n) => {
     const r = el.getBoundingClientRect();
