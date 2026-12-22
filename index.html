@@ -106,7 +106,7 @@ body.pinned .bookbtn{opacity:0;pointer-events:none}
 .icon:active{transform:scale(.92)}
 .icon svg{width:16px;height:16px}
 .stage{display:grid;place-items:center;padding:20px 12px 0;container-type:inline-size}
-.table{position:relative;width:min(94cqw,calc((100dvh - 210px)*1.75),calc(980px * var(--u)));aspect-ratio:1.75}
+.table{position:relative;width:min(94cqw,calc((100dvh - 190px)*1.75),calc(980px * var(--u)));aspect-ratio:1.75}
 .felt{position:absolute;inset:13% 11%;border-radius:999px;background:var(--soft);transition:box-shadow .4s}
 /* trying a real-table look: dark green felt with a dark rail */
 .felt{background:radial-gradient(130% 130% at 50% 45%,#2f9460 0%,#2a8656 100%);box-shadow:0 0 0 9px #1d5a3a,0 14px 30px -16px rgba(20,60,40,.35)}
@@ -524,7 +524,16 @@ html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d
 }
 /* big screens: the whole table scales up (Dec 22) */
 .tag,.dtag{font-size:calc(12px * var(--u));height:calc(22px * var(--u));border-radius:calc(11px * var(--u))}.bet{font-size:calc(14px * var(--u))}
-@media (min-width:1360px) and (min-height:860px){:root{--u:1.2}}
+@media (min-width:561px){
+  .raise{display:flex;align-items:center;gap:14px;width:min(680px,100%)}
+  .raise.on{max-height:56px}
+  .raise .amt{flex:1;min-width:0}
+  .presets{flex:none}.presets button{flex:none;padding:0 14px}
+  .table{transition:width .35s var(--ease)}
+  body.rz .table{width:min(94cqw,calc((100dvh - 252px)*1.75),calc(980px * var(--u)))}
+}
+@media (min-width:1180px) and (min-height:720px){:root{--u:1.12}}
+@media (min-width:1360px) and (min-height:780px){:root{--u:1.25}}
 @media (min-width:1640px) and (min-height:1000px){:root{--u:1.45}}
 @media (min-width:2200px) and (min-height:1300px){:root{--u:1.8}}
 </style>
