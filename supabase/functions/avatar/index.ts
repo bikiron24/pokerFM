@@ -2,8 +2,9 @@
 // The OpenAI key lives only here, as the OPENAI_API_KEY secret.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOW = [/^https:\/\/bikiron24\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
-const REF = Deno.env.get("STYLE_REF_URL") ?? "https://bikiron24.github.io/pokerFM/av/ref.webp";
+const ALLOW = [/^https:\/\/(www\.)?pokerfm\.club$/, /^https:\/\/bikiron24\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+// Tried in order, so the function works before, during and after the move to pokerfm.club.
+const REFS = [Deno.env.get("STYLE_REF_URL"), "https://pokerfm.club/av/ref.webp", "https://bikiron24.github.io/pokerFM/av/ref.webp"].filter((u): u is string => !!u);
 const MODELS = [Deno.env.get("OPENAI_IMAGE_MODEL") ?? "gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5"];
 const PER_IP = +(Deno.env.get("AVATAR_PER_IP_DAY") ?? 3);
 const GLOBAL = +(Deno.env.get("AVATAR_GLOBAL_DAY") ?? 60);
@@ -18,8 +19,14 @@ const PROMPT =
 let refData: string | null = null;
 async function ref() {
   if (refData) return refData;
-  const r = await fetch(REF);
-  if (!r.ok) throw new Error("ref " + r.status);
+  let r: Response | null = null;
+  for (const url of REFS) {
+    const t = await fetch(url).catch(() => null);
+    // a parked domain or a missing file can answer 200 with a web page, so check that it is an image
+    if (t?.ok && (t.headers.get("content-type") ?? "").startsWith("image/")) { r = t; break; }
+    await t?.body?.cancel();
+  }
+  if (!r) throw new Error("no style reference");
   const b = new Uint8Array(await r.arrayBuffer());
   let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
   refData = "data:" + (r.headers.get("content-type") || "image/webp") + ";base64," + btoa(s);
@@ -57,7 +64,7 @@ async function edit(key: string, photo: string) {
 Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
   const ok = ALLOW.some(re => re.test(origin));
-  const h = { "Access-Control-Allow-Origin": ok ? origin : "https://bikiron24.github.io", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", Vary: "Origin", "Content-Type": "application/json" };
+  const h = { "Access-Control-Allow-Origin": ok ? origin : "https://pokerfm.club", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", Vary: "Origin", "Content-Type": "application/json" };
   const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: h });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST" || !ok) return out({ error: "forbidden" }, 403);

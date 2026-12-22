@@ -1,0 +1,7 @@
+# Kept off the website (Cloudflare publishes everything else in this folder)
+.*
+/README.md
+/cloudflare/
+/supabase/
+/wrangler.jsonc
+node_modules/
