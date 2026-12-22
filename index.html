@@ -582,19 +582,18 @@ html.dark .table .tag:not(.light){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4
 .card b{text-indent:.012em;display:block;text-align:center}
 .card b.k{text-indent:-.05em}.card b.j{text-indent:.04em}
 .card b.t{letter-spacing:-.09em;text-indent:.01em;font-size:calc(var(--cw)*.42)}
-.tring{position:absolute;inset:calc(-7px * var(--u));pointer-events:none;transition:opacity .25s}
-.tring svg{position:absolute;inset:0;z-index:-1}
-.tring.gone{opacity:0}
-.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.tring circle{fill:none;stroke-width:7}
-.tring .bg{stroke:rgba(255,255,255,.14)}
-html:not(.dark) .tring .bg{stroke:rgba(0,0,0,.1)}
-.tring .fg{stroke:#2f7bff;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .1s linear,stroke .3s}
-html.dark .tring .fg{stroke:#fff}
-.tring.low .fg{stroke:#f6c544!important}
-.tring b{position:absolute;right:calc(-6px * var(--u));bottom:calc(-4px * var(--u));min-width:calc(22px * var(--u));height:calc(22px * var(--u));border-radius:50%;display:grid;place-items:center;font-size:calc(12px * var(--u));font-weight:900;background:#0b0b0c;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5}
-.tring b:empty{display:none}
-.tring.low b{background:#f6c544;color:#0b0b0c}
+.seat .st{position:relative}
+.tbar{position:absolute;left:50%;top:calc(100% + 4px * var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:5px;pointer-events:none;transition:opacity .25s}
+.tbar.gone{opacity:0}
+.tbar i{display:block;width:calc(46px * var(--u));height:calc(4px * var(--u));border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+html:not(.dark) .tbar i{background:rgba(0,0,0,.12)}
+.tbar u{display:block;height:100%;background:#fff;border-radius:9px;transform-origin:left;transition:transform .1s linear,background .3s}
+html:not(.dark) .tbar u{background:#2f7bff}
+.tbar.low u{background:#f6c544!important}
+.tbar b{position:absolute;left:calc(100% + 5px);font-size:calc(11px * var(--u));font-weight:800;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;line-height:1}
+html:not(.dark) .tbar b{color:#4a4a52}
+.tbar.low b{color:#f6c544}
+.tbar b:empty{display:none}
 </style>
 </head>
 <body>
@@ -1031,10 +1030,10 @@ const TT = { i: -1, left: 0, last: 0, iv: 0, el: null, sec: 0 };
 function ttHeld() { const gd = $('guide'); return paused || $('tip').classList.contains('on') || (gd.classList.contains('open') && !gd.classList.contains('pinned')) || $('teach').classList.contains('on'); }
 function ttStart(i) {
   ttStop(); if (!seats[i]) return;
-  const av = seats[i].querySelector('.av'); if (!av) return;
-  const el = document.createElement('div'); el.className = 'tring';
-  el.innerHTML = '<svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="100"/></svg><b></b>';
-  av.appendChild(el);
+  const st = seats[i].querySelector('.st'); if (!st) return;
+  const el = document.createElement('div'); el.className = 'tbar';
+  el.innerHTML = '<i><u></u></i><b></b>';
+  st.appendChild(el);
   Object.assign(TT, { i, left: TURN_MS, last: performance.now(), el, sec: 0 });
   TT.iv = setInterval(ttTick, 100); ttTick();
 }
@@ -1042,7 +1041,7 @@ function ttTick() {
   const now = performance.now(), dt = now - TT.last; TT.last = now;
   if (!ttHeld()) TT.left = Math.max(0, TT.left - dt);
   const f = TT.left / TURN_MS, sec = Math.ceil(TT.left / 1000), el = TT.el; if (!el) return;
-  el.querySelector('.fg').style.strokeDashoffset = (100 - f * 100).toFixed(2);
+  el.querySelector('u').style.transform = 'scaleX(' + f.toFixed(4) + ')';
   el.classList.toggle('low', sec <= 5);
   el.querySelector('b').textContent = sec <= 10 ? sec : '';
   if (sec !== TT.sec) { TT.sec = sec; if (TT.i === 0 && sec <= 5 && sec > 0 && pending) { sfx('tick', { rate: 1.2 }); if (sec <= 3) buzz(12); } }
@@ -1747,7 +1746,7 @@ async function playHand() {
     }
     const i = g.toAct;
     renderAll();
-    ttStart(i);
+    if (i === 0 || (NET && g.players[i] && !g.players[i].bot)) ttStart(i); // people only, never bots
     if (NET) {
       const a = await NET.turn(i);
       try { g.act(i, a); } catch (e) { g.act(i, { type: g.legal(i).canCheck ? 'check' : 'fold' }); }
