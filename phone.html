@@ -9,10 +9,10 @@ h1{font-size:20px;font-weight:900;margin:0 12px 0 0;letter-spacing:-.02em}
 button{font:inherit;font-weight:700;font-size:14px;color:#fff;background:#1d1d21;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
 button.on{background:#fff;color:#0b0b0c}
 .sep{width:1px;height:22px;background:#2a2a30;margin:0 4px}
-.stage{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:8px 20px 40px;flex-wrap:wrap}
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:8px 20px 24px}
 .dev{display:flex;flex-direction:column;align-items:center;gap:10px}
-.dev small{color:#9a9aa3;font-weight:600}
-.phone{background:#000;padding:11px;border-radius:56px;box-shadow:0 0 0 2px #2a2a30,0 30px 60px -20px rgba(0,0,0,.8)}
+.dev small{color:#9a9aa3;font-weight:600;font-size:12px;text-align:center}
+.phone{width:max-content;background:#000;padding:11px;border-radius:56px;box-shadow:0 0 0 2px #2a2a30,0 30px 60px -20px rgba(0,0,0,.8)}
 .phone.and{border-radius:40px;padding:9px}
 .scr{position:relative;overflow:hidden;border-radius:46px;background:#202124;display:flex;flex-direction:column;font-family:Roboto,'Helvetica Neue',Arial,sans-serif}
 .and .scr{border-radius:32px}
@@ -83,9 +83,10 @@ function draw() {
   const keys = cur === 'all' ? Object.keys(D) : [cur];
   const list = keys.map(phone), tallest = Math.max(...list.map(p => p.h));
   const totalW = list.reduce((a, p) => a + parseFloat(p.ph.firstChild.style.width) + 22 + 28, 0);
-  const sc = Math.min(1, (innerHeight - 120) / tallest, (innerWidth - 40) / totalW);
+  const top = st.getBoundingClientRect().top + 8 + 34; // header + caption under each phone
+  const sc = Math.max(.25, Math.min(1, (innerHeight - top - 16) / tallest, (innerWidth - 40) / totalW));
   list.forEach(p => {
-    const W = parseFloat(p.ph.firstChild.style.width) + (p.ph.classList.contains('and') ? 18 : 22);
+    const W = parseFloat(p.ph.firstChild.style.width) + (p.ph.classList.contains('and') ? 18 : 22), H = p.h;
     p.ph.style.transform = `scale(${sc})`; p.ph.style.transformOrigin = 'top left';
     const box = document.createElement('div'); box.style.width = W * sc + 'px'; box.style.height = p.h * sc + 'px'; box.appendChild(p.ph);
     p.wrap.insertBefore(box, p.wrap.firstChild); st.appendChild(p.wrap);
