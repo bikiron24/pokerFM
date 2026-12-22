@@ -532,10 +532,19 @@ html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d
   .table{transition:width .35s var(--ease)}
   body.rz .table{width:min(94cqw,calc((100dvh - 252px)*1.75),calc(980px * var(--u)))}
 }
-@media (min-width:1180px) and (min-height:720px){:root{--u:1.12}}
-@media (min-width:1360px) and (min-height:780px){:root{--u:1.25}}
-@media (min-width:1640px) and (min-height:1000px){:root{--u:1.45}}
-@media (min-width:2200px) and (min-height:1300px){:root{--u:1.8}}
+html.fitT .table{width:var(--tw);aspect-ratio:2}
+html.fitT body.rz .table{width:calc(var(--tw) - 120px * var(--u))}
+html.fitT .tip .tx{font-size:calc(15px * var(--u))}html.fitT .tip .tx small,html.fitT .tip .ask2{font-size:calc(12px * var(--u))}
+html.fitT .tip{max-width:min(calc(340px * var(--u)),calc(100vw - 24px));border-radius:calc(28px * var(--u));padding:calc(14px * var(--u)) calc(14px * var(--u)) calc(14px * var(--u)) calc(20px * var(--u))}
+html.fitT .tip .ok.cta{height:calc(36px * var(--u));padding:0 calc(16px * var(--u));border-radius:calc(18px * var(--u));font-size:calc(14px * var(--u))}
+html.fitT .tip .ok:not(.cta){width:calc(32px * var(--u));height:calc(32px * var(--u))}
+html.fitT .acts{width:min(calc(460px * var(--u)),100%);gap:calc(10px * var(--u))}
+html.fitT .acts button{height:calc(56px * var(--u));border-radius:calc(28px * var(--u));font-size:calc(17px * var(--u))}
+html.fitT .raise{width:min(calc(680px * var(--u)),100%)}
+html.fitT .presets button{height:calc(34px * var(--u));border-radius:calc(17px * var(--u));font-size:calc(14px * var(--u))}
+html.fitT .amt output{font-size:calc(24px * var(--u))}
+html.fitT #skipT{height:calc(44px * var(--u));border-radius:calc(22px * var(--u));font-size:calc(15px * var(--u));padding:0 calc(18px * var(--u))}
+html.fitT .bookbtn{width:calc(52px * var(--u));height:calc(52px * var(--u))}
 </style>
 </head>
 <body>
@@ -1411,6 +1420,18 @@ addEventListener('keydown', e => {
 
 
 /* ---------- first-run teaching props ---------- */
+/* the table fills the window: --u scales the table and everything on it (faces, cards, chips, names) */
+(function fitTable() {
+  const st = document.querySelector('.stage'), root = document.documentElement; if (!st) return;
+  const fit = () => {
+    if (innerWidth > 760 && innerWidth > innerHeight * .9) {
+      const avW = st.clientWidth * .94; let u = 1, w = 980;
+      for (let i = 0; i < 3; i++) { w = Math.min(avW, (innerHeight - 176 - (u - 1) * 64) * 2); u = Math.max(1, Math.min(2.4, w / 1050)); }
+      root.classList.add('fitT'); root.style.setProperty('--tw', Math.round(w) + 'px'); root.style.setProperty('--u', u.toFixed(3));
+    } else { root.classList.remove('fitT'); root.style.setProperty('--u', '1'); }
+  };
+  fit(); addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(st);
+})();
 const U = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
 function teachDeck() {
   const w = document.createElement('div'); w.className = 'tdeck';
