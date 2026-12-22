@@ -343,6 +343,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #addName[hidden]{display:none}
 .mname{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:-14px 0 4px}.mname:empty{display:none}
 .top #pauseBtn{margin-left:10px}
+/* he asked: theme + sound share one pill, pause button has no background (all screens) */
+.igrp{display:flex;align-items:center;background:var(--soft);border-radius:999px}
+.igrp .icon{background:transparent}
+.top .igrp{margin-left:auto}.top .igrp #themeBtn,.top .igrp #muteBtn{margin-left:0}
+.top #pauseBtn{background:transparent;margin-left:6px}
+.igrp.istart{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2}
+.igrp .imute{position:static}
+
 #muteBtn svg{width:17px;height:17px}
 #muteBtn .eq{display:none;gap:2px;align-items:flex-end;height:14px}
 #muteBtn .eq i{width:3px;border-radius:2px;background:currentColor;animation:eq 1s ease-in-out infinite}
@@ -375,7 +383,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .mcred{margin:0;font-size:11px;line-height:1.35;color:#a0a0a8;font-weight:600}
 .mcred a{color:inherit;text-decoration:underline;text-decoration-color:rgba(0,0,0,.15)}
 @media (max-width:560px){.mpop{right:14px;top:60px}}
-@media (max-width:520px){.top .icon{width:44px;height:44px}.top #muteBtn,.top #pauseBtn{margin-left:8px}.top .mark{display:none}.top .round{font-size:13px;padding:0 14px;left:20px;right:164px;transform:translateY(-50%);justify-content:center;overflow:hidden}.top .round b{flex:none}.top .round span{overflow:hidden;text-overflow:ellipsis;min-width:0}body.online .top .round{left:112px}body.online .top .round span{display:none}}
+@media (max-width:520px){.top .icon{width:44px;height:44px}.top #pauseBtn{margin-left:4px}.top .mark{display:none}.top .round{font-size:13px;padding:0 14px;left:20px;right:164px;transform:translateY(-50%);justify-content:center;overflow:hidden}.top .round b{flex:none}.top .round span{overflow:hidden;text-overflow:ellipsis;min-width:0}body.online .top .round{left:112px}body.online .top .round span{display:none}}
 .round{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:34px;padding:0 16px;border-radius:17px;background:var(--soft);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:opacity .3s}
 .round:empty{opacity:0}
 .round b{font-weight:900}
@@ -437,6 +445,10 @@ body.arriving .seat:not(.arrived) .av,body.arriving .seat:not(.arrived) .nm{opac
   .nm{font-size:13px}.seat{gap:1px}
   .bot .hole{left:calc(100% + 6px)}.bot.left .hole{right:calc(100% + 6px)}
   .seat .bank{top:36px;left:calc(100% + 3px)}.seat.bot.left .bank,.seat.north .bank{right:calc(100% + 3px)}.seat.north .bank{top:18px}
+  /* he asked for thinner buttons on phones, and your hand name must clear the timer bar and the buttons */
+  .acts button{height:46px;border-radius:23px;font-size:16px}
+  .table{height:min(calc(100dvh - 214px - env(safe-area-inset-top)),calc(var(--tw) / .56))}
+  .me .hand{top:calc(50% + var(--cm) * .7 + 4px);left:calc(-1px - var(--cm) - 2.5px);transform:translateX(-50%)} /* under your two cards, clear of the timer bar and buttons */
 }
 button,a,.hole,input[type=range]{touch-action:manipulation}
 @media (pointer:coarse){
@@ -605,8 +617,8 @@ html:not(.dark) .tbar b{color:#4a4a52}
   <header class="top">
     <div class="mark"><img class="logo" src="icon.svg" alt="" draggable="false"><img class="logo logo-d" src="icon-dark.svg" alt="" draggable="false">Poker FM<span class="by">by Bikiron</span></div>
     <div class="round" id="round"></div>
-    <button class="icon themeb" id="themeBtn" aria-label="Dark mode" aria-pressed="false"><svg class="tmoon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z"/></svg><svg class="tsun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.3v1.4M8 13.3v1.4M1.3 8h1.4M13.3 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1"/></svg></button>
-    <button class="icon" id="muteBtn" aria-label="Sound and music" aria-expanded="false"><svg class="son" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg><svg class="soff" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.6 6.2l3.6 3.6M14.2 6.2l-3.6 3.6"/></svg><span class="eq"><i></i><i></i><i></i></span></button>
+    <div class="igrp"><button class="icon themeb" id="themeBtn" aria-label="Dark mode" aria-pressed="false"><svg class="tmoon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z"/></svg><svg class="tsun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.3v1.4M8 13.3v1.4M1.3 8h1.4M13.3 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1"/></svg></button>
+    <button class="icon" id="muteBtn" aria-label="Sound and music" aria-expanded="false"><svg class="son" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg><svg class="soff" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.6 6.2l3.6 3.6M14.2 6.2l-3.6 3.6"/></svg><span class="eq"><i></i><i></i><i></i></span></button></div>
     <button class="icon" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.6" height="12" rx="1.4"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.4"/></svg></button>
   </header>
   <main class="stage">
@@ -666,8 +678,8 @@ html:not(.dark) .tbar b{color:#4a4a52}
   <button class="gok" id="gOk">Okay</button>
 </aside>
 <div class="intro" id="intro">
-  <button class="icon imute itheme themeb" id="iTheme" aria-label="Dark mode" aria-pressed="false"><svg class="tmoon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z"/></svg><svg class="tsun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.3v1.4M8 13.3v1.4M1.3 8h1.4M13.3 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1"/></svg></button>
-  <button class="icon imute" id="iMute" aria-label="Mute" aria-pressed="false"><svg class="son" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg><svg class="soff" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.6 6.2l3.6 3.6M14.2 6.2l-3.6 3.6"/></svg></button>
+  <div class="igrp istart"><button class="icon imute itheme themeb" id="iTheme" aria-label="Dark mode" aria-pressed="false"><svg class="tmoon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z"/></svg><svg class="tsun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M8 1.3v1.4M8 13.3v1.4M1.3 8h1.4M13.3 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1"/></svg></button>
+  <button class="icon imute" id="iMute" aria-label="Mute" aria-pressed="false"><svg class="son" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.5 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg><svg class="soff" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2l3-2.6v9.2L4.5 10h-2z" fill="currentColor"/><path d="M10.6 6.2l3.6 3.6M14.2 6.2l-3.6 3.6"/></svg></button></div>
   <div class="ibox">
     <div class="fan" id="fan"></div>
     <div class="brand"><div class="blogo"><img class="logo" src="icon.svg" alt="" draggable="false"><img class="logo logo-d" src="icon-dark.svg" alt="" draggable="false"></div><h1>Poker FM</h1><span>by Bikiron</span></div>
@@ -702,7 +714,7 @@ html:not(.dark) .tbar b{color:#4a4a52}
   </div>
 </div>
 <script src="engine.js"></script>
-<script src="sfx.js?v=7"></script>
+<script src="sfx.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SUIT = {
@@ -841,6 +853,22 @@ function flyFrom(el, from, opts) {
   const dx = from.x - (r.left + r.width / 2), dy = from.y - (r.top + r.height / 2);
   return anim(el, [{ transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opts);
 }
+/* Phones hide the bots' cards and chip stacks (no room). When something is handed to such a seat, still show it
+   travelling: it flies from the middle into that player's face and fades there, instead of vanishing. */
+function isHidden(el) { return getComputedStyle(el).visibility === 'hidden'; }
+function flyIntoFace(el, from, opts, grow) {
+  const G = grow || 1, r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const seat = el.closest('.seat'), av = seat && seat.querySelector('.av');
+  const f = av ? av.getBoundingClientRect() : r, fx = f.left + f.width / 2 - cx, fy = f.top + f.height / 2 - cy;
+  const sx = from.x - cx, sy = from.y - cy;
+  el.style.visibility = 'visible';
+  return anim(el, [
+    { transform: `translate(${sx}px,${sy}px) scale(${.5 * G})`, opacity: 0 },
+    { transform: `translate(${sx}px,${sy}px) scale(${.8 * G})`, opacity: 1, offset: .12 },
+    { transform: `translate(${fx}px,${fy}px) scale(${.6 * G})`, opacity: 1, offset: .8 },
+    { transform: `translate(${fx}px,${fy}px) scale(${.3 * G})`, opacity: 0 }
+  ], Object.assign({ easing: 'cubic-bezier(.3,.7,.2,1)' }, opts)).then(() => { el.style.visibility = ''; });
+}
 function flyTo(el, to, opts) {
   const r = el.getBoundingClientRect();
   const dx = to.x - (r.left + r.width / 2), dy = to.y - (r.top + r.height / 2);
@@ -951,7 +979,8 @@ async function dealHoles(slow) {
     const el = cardEl(null);
     seats[j].querySelector('.hole').appendChild(el);
     sfx.at('deal', n * (slow ? 240 : 55) + 60);
-    return flyFrom(el, from, { delay: n * (slow ? 240 : 55), duration: slow ? 520 : 460 });
+    const o = { delay: n * (slow ? 240 : 55), duration: slow ? 520 : 460 };
+    return isHidden(el) ? flyIntoFace(el, from, Object.assign(o, { duration: o.duration + 160 }), 1.6) : flyFrom(el, from, o);
   });
   await Promise.all(jobs); await gate();
 }
@@ -1176,7 +1205,7 @@ async function tipOnce(key, target, ctx) {
   $('tipTx').innerHTML = '';
   $('tipTx').append(text);
   $('tip').querySelectorAll('.ask2').forEach(e => e.remove());
-  if (first) { const s = document.createElement('small'); s.className = 'ask2'; s.textContent = 'Tap the text to ask about it'; $('tipOk').before(s); }
+  /* no 'Tap the text to ask' subtext (he asked to remove it); tapping the text still opens Ask */
   $('tipTx').onclick = () => openAsk(topic, tipSuggest(key), text);
   if (ctx && ctx.tap) { ctx.tap.style.cursor = 'pointer'; ctx.tap.onclick = e => { e.stopPropagation(); ctx.tap.onclick = null; ctx.tap.style.cursor = ''; closeTip(); }; }
   const ok = $('tipOk');
@@ -1608,7 +1637,7 @@ async function hideTeach() {
 }
 function countUp(el, to, ms) {
   if (reduce || document.hidden) { el.textContent = fmt(to); return Promise.resolve(); }
-  return new Promise(res => { const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+  return new Promise(res => { const t0 = performance.now(); const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(to * e)); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
 }
 async function distributeChips() {
   const lot = $('teach').querySelector('.lot');
@@ -1621,6 +1650,7 @@ async function distributeChips() {
     const r = bk.getBoundingClientRect();
     const dx = from.x - (r.left + r.width / 2), dy = from.y - (r.top + r.height / 2);
     bk.classList.remove('hide');
+    if (isHidden(bk)) return flyIntoFace(bk, from, { duration: 820, delay: i * 40 }).then(() => countUp(seats[i].querySelector('.st'), START, 400));
     return anim(bk, [{ transform: `translate(${dx}px,${dy}px) scale(1.2)`, opacity: 0 }, { transform: `translate(${dx}px,${dy}px) scale(1.2)`, opacity: 1, offset: .15 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: i * 30, easing: 'cubic-bezier(.3,.7,.2,1)' })
       .then(() => countUp(seats[i].querySelector('.st'), START, 400));
   }));
@@ -2189,7 +2219,10 @@ function guideIntro() {
   const gd = $('guide'), bk = $('gBack');
   if (gd.classList.contains('pinned')) return Promise.resolve();
   gd.classList.add('first'); bk.classList.add('on'); sfx('page');
-  anim(gd, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.94)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }], { duration: 500 });
+  /* phones place this card with top/bottom and translateX only, so animate from whatever the CSS put there */
+  const base = () => { const m = new DOMMatrix(getComputedStyle(gd).transform); return 'translate(' + m.e + 'px,' + m.f + 'px)'; };
+  const b0 = base();
+  anim(gd, [{ opacity: 0, transform: b0 + ' scale(.94)' }, { opacity: 1, transform: b0 }], { duration: 500 });
   [...gd.querySelectorAll('.grow')].forEach((r, n) => anim(r, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: 150 + n * 60, duration: 420 }));
   return new Promise(res => {
     $('gOk').onclick = async () => {
@@ -2202,9 +2235,11 @@ function guideIntro() {
       kids.forEach(k => anim(k, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' }));
       const sx = b.width / a.width, sy = b.height / a.height;
       gd.style.transformOrigin = '50% 50%';
+      gd.getAnimations().forEach(x => x.cancel());
+      const m = new DOMMatrix(getComputedStyle(gd).transform);
       await anim(gd, [
-        { transform: 'translate(-50%,-50%)', borderRadius: '24px' },
-        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`, borderRadius: `${a.width * .24}px / ${a.height * .24}px` }
+        { transform: `translate(${m.e}px,${m.f}px)`, borderRadius: '24px' },
+        { transform: `translate(${m.e + dx}px,${m.f + dy}px) scale(${sx},${sy})`, borderRadius: `${a.width * .24}px / ${a.height * .24}px` }
       ], { duration: 620, delay: 90, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
       gd.style.transition = 'none'; gd.style.transformOrigin = ''; gd.classList.remove('first'); gd.getAnimations().forEach(x => x.cancel()); void gd.offsetWidth; gd.style.transition = ''; kids.forEach(k => k.getAnimations().forEach(x => x.cancel()));
       anim($('bookBtn'), [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
@@ -2251,7 +2286,7 @@ $('play').onclick = async () => {
 };
 </script>
 <script src="vendor/peerjs.min.js"></script>
-<script src="online.js"></script>
+<script src="online.js?v=2"></script>
 <script src="track.js?v=1"></script>
 </body>
 </html>

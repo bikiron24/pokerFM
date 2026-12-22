@@ -112,8 +112,8 @@ body.online .seat.human .av{cursor:pointer}
 .cm.emo div{background:none!important;font-size:34px;line-height:1;padding:0 2px}
 .cm.emo.me div{color:inherit}
 @media (max-width:760px){#chat{left:0;right:0;width:auto;top:auto;bottom:0;height:min(76dvh,640px);border-radius:28px 28px 0 0;transform:translateY(105%)}#chat.on{transform:none}#cForm{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
-.say{color:var(--ink);text-align:left;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--card);border-radius:18px;padding:7px 12px;font-size:14px;font-weight:700;max-width:180px;width:max-content;box-shadow:0 8px 24px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);z-index:9;pointer-events:none;overflow-wrap:anywhere;animation:say .35s cubic-bezier(.2,.9,.25,1)}
-@keyframes say{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.9)}}
+.say{color:var(--ink);text-align:left;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(calc(-50% + var(--sx,0px)));background:var(--card);border-radius:18px;padding:7px 12px;font-size:14px;font-weight:700;max-width:180px;width:max-content;box-shadow:0 8px 24px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);z-index:9;pointer-events:none;overflow-wrap:anywhere;animation:say .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes say{from{opacity:0;transform:translateX(calc(-50% + var(--sx,0px))) translateY(6px) scale(.9)}}
 .seat .say{bottom:auto;top:-44px}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -719,5 +719,9 @@ body.online .seat.human .av{cursor:pointer}
     host.querySelectorAll('.say').forEach(x => x.remove());
     const b = document.createElement('div'); b.className = 'say'; b.textContent = text.length > 60 ? text.slice(0, 58) + '…' : text;
     host.appendChild(b); setTimeout(() => b.remove(), 3800);
+    /* keep long bubbles on screen: players at the edges (phones) would have them cut off */
+    b.style.animation = 'none'; const r = b.getBoundingClientRect(); b.style.animation = ''; const W = document.documentElement.clientWidth, m = 8;
+    const sx = r.left < m ? m - r.left : r.right > W - m ? (W - m) - r.right : 0;
+    if (sx) b.style.setProperty('--sx', Math.round(sx) + 'px');
   }
 })();
