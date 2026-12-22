@@ -8,36 +8,90 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px
 h1{font-size:20px;font-weight:900;margin:0 12px 0 0;letter-spacing:-.02em}
 button{font:inherit;font-weight:700;font-size:14px;color:#fff;background:#1d1d21;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
 button.on{background:#fff;color:#0b0b0c}
-.stage{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:8px 20px 40px;flex-wrap:wrap}
+.sep{width:1px;height:22px;background:#2a2a30;margin:0 4px}
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:8px 20px 40px;flex-wrap:wrap}
 .dev{display:flex;flex-direction:column;align-items:center;gap:10px}
 .dev small{color:#9a9aa3;font-weight:600}
-.frame{background:#000;border-radius:52px;padding:12px;box-shadow:0 0 0 2px #2a2a30,0 30px 60px -20px rgba(0,0,0,.8)}
-.frame iframe{display:block;border:0;border-radius:40px;background:#111}
-.frame.and{border-radius:34px}.frame.and iframe{border-radius:24px}
+.phone{background:#000;padding:11px;border-radius:56px;box-shadow:0 0 0 2px #2a2a30,0 30px 60px -20px rgba(0,0,0,.8)}
+.phone.and{border-radius:40px;padding:9px}
+.scr{position:relative;overflow:hidden;border-radius:46px;background:#202124;display:flex;flex-direction:column;font-family:Roboto,'Helvetica Neue',Arial,sans-serif}
+.and .scr{border-radius:32px}
+.scr iframe{display:block;border:0;background:#111;flex:none}
+/* status bar */
+.sb{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:600;color:#fff;background:#202124}
+.and .sb{padding:0 20px;font-size:13px;font-weight:500}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.island{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px;z-index:3}
+.punch{position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;background:#000;border-radius:50%;z-index:3}
+/* chrome bars */
+.cbar{flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;background:#202124}
+.omni{flex:1;height:40px;border-radius:20px;background:#303134;display:flex;align-items:center;gap:8px;padding:0 14px;color:#e8eaed;font-size:15px;min-width:0}
+.omni span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar svg,.tool svg,.sb svg{fill:none;stroke:#e8eaed;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{width:20px;height:20px;border:2px solid #e8eaed;border-radius:5px;font-size:11px;font-weight:700;display:grid;place-items:center;color:#e8eaed;box-sizing:border-box}
+.tool{flex:none;display:flex;justify-content:space-around;align-items:center;background:#202124;border-top:1px solid #3c4043}
+.home{flex:none;display:flex;justify-content:center;align-items:center;background:#202124}
+.home i{display:block;width:134px;height:5px;border-radius:3px;background:#e8eaed}
+.and .home i{width:108px;height:4px}
 </style></head><body>
 <header><h1>Phone preview</h1>
-<button data-d="iphone" class="on">iPhone 15</button><button data-d="se">iPhone SE</button><button data-d="android">Android</button><button data-d="all">All three</button><button id="land">Landscape</button><button id="reload">Restart</button></header>
+<button data-d="iphone" class="on">iPhone 15</button><button data-d="se">iPhone SE</button><button data-d="android">Android</button><button data-d="all">All three</button>
+<span class="sep"></span><button id="reload">Restart</button></header>
 <div class="stage" id="stage"></div>
 <script>
-// Real browser viewport sizes (address bar and toolbar taken off)
-const D = { iphone: ['iPhone 15 · Safari', 393, 659, ''], se: ['iPhone SE · Safari', 375, 553, ''], android: ['Pixel 8 · Chrome', 412, 780, 'and'] };
-let cur = 'iphone', land = false;
+// Real phone screens in CSS pixels, with Chrome's own bars taking their real space.
+// iPhone Chrome: address bar on top, toolbar at the bottom. Android Chrome: address bar on top, gesture bar below.
+const D = {
+  iphone: { name: 'iPhone 15 · Chrome', w: 393, h: 852, sb: 54, top: 52, tool: 48, home: 34, island: true },
+  se: { name: 'iPhone SE · Chrome', w: 375, h: 667, sb: 20, top: 50, tool: 46, home: 0 },
+  android: { name: 'Pixel 8 · Chrome', w: 412, h: 915, sb: 36, top: 56, tool: 0, home: 24, and: true }
+};
+const GAME = document.querySelector('meta[name=game]') ? document.querySelector('meta[name=game]').content : 'index.html';
+const IC = {
+  wifi: '<svg width="17" height="13" viewBox="0 0 17 13"><path d="M1 4.5a11 11 0 0 1 15 0M3.5 7.3a7.3 7.3 0 0 1 10 0M6 10a3.6 3.6 0 0 1 5 0" /></svg>',
+  bat: '<svg width="27" height="13" viewBox="0 0 27 13"><rect x="1" y="1" width="22" height="11" rx="3.5"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="#e8eaed" stroke="none"/><path d="M25 5v3"/></svg>',
+  lock: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2" y="7" width="10" height="8" rx="2"/><path d="M4.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
+  home: '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  dots: '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3" fill="#e8eaed"/><circle cx="12" cy="12" r="1.3" fill="#e8eaed"/><circle cx="12" cy="19" r="1.3" fill="#e8eaed"/></svg>',
+  dotsH: '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="#e8eaed"/><circle cx="12" cy="12" r="1.3" fill="#e8eaed"/><circle cx="19" cy="12" r="1.3" fill="#e8eaed"/></svg>',
+  back: '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  fwd: '<svg width="22" height="22" viewBox="0 0 24 24" style="opacity:.45"><path d="M9 5l7 7-7 7"/></svg>',
+  plus: '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  share: '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>'
+};
+let cur = 'iphone';
+function phone(k) {
+  const d = D[k], vh = d.h - d.sb - d.top - d.tool - d.home;
+  const wrap = document.createElement('div'); wrap.className = 'dev';
+  const ph = document.createElement('div'); ph.className = 'phone' + (d.and ? ' and' : '');
+  const scr = document.createElement('div'); scr.className = 'scr'; scr.style.width = d.w + 'px'; scr.style.height = d.h + 'px';
+  const t = new Date(), time = (d.and ? t.getHours() : (t.getHours() % 12 || 12)) + ':' + String(t.getMinutes()).padStart(2, '0');
+  scr.innerHTML =
+    (d.island ? '<div class="island"></div>' : d.and ? '<div class="punch"></div>' : '') +
+    `<div class="sb" style="height:${d.sb}px"><span>${time}</span><span class="ic">${IC.wifi}${IC.bat}</span></div>` +
+    `<div class="cbar" style="height:${d.top}px">${d.and ? IC.home : ''}<div class="omni">${IC.lock}<span>pokerfm.club</span></div>${d.and ? '<div class="tabs">1</div>' + IC.dots : ''}</div>`;
+  const f = document.createElement('iframe'); f.src = GAME; f.width = d.w; f.height = vh; f.allow = 'autoplay'; f.title = d.name;
+  scr.appendChild(f);
+  if (d.tool) scr.insertAdjacentHTML('beforeend', `<div class="tool" style="height:${d.tool}px">${IC.back}${IC.fwd}${IC.plus}<div class="tabs">1</div>${IC.dotsH}</div>`);
+  if (d.home) scr.insertAdjacentHTML('beforeend', `<div class="home" style="height:${d.home}px"><i></i></div>`);
+  ph.appendChild(scr); wrap.appendChild(ph);
+  const s = document.createElement('small'); s.textContent = d.name + ' · game area ' + d.w + '×' + vh; wrap.appendChild(s);
+  return { wrap, ph, h: d.h + (d.and ? 18 : 22) };
+}
 function draw() {
   const st = document.getElementById('stage'); st.innerHTML = '';
-  (cur === 'all' ? Object.keys(D) : [cur]).forEach(k => {
-    const [name, w, h, cls] = D[k], W = land ? h : w, H = land ? w : h;
-    const avail = innerHeight - 140, sc = Math.min(1, avail / (H + 24));
-    const d = document.createElement('div'); d.className = 'dev';
-    const f = document.createElement('div'); f.className = 'frame ' + cls;
-    f.style.cssText = `transform:scale(${sc});transform-origin:top center;margin-bottom:${(H + 24) * (sc - 1)}px`;
-    const i = document.createElement('iframe'); i.src = 'index.html'; i.width = W; i.height = H; i.allow = 'autoplay';
-    f.appendChild(i); d.appendChild(f);
-    const s = document.createElement('small'); s.textContent = name + ' · ' + W + '×' + H; d.appendChild(s);
-    st.appendChild(d);
+  const keys = cur === 'all' ? Object.keys(D) : [cur];
+  const list = keys.map(phone), tallest = Math.max(...list.map(p => p.h));
+  const totalW = list.reduce((a, p) => a + parseFloat(p.ph.firstChild.style.width) + 22 + 28, 0);
+  const sc = Math.min(1, (innerHeight - 120) / tallest, (innerWidth - 40) / totalW);
+  list.forEach(p => {
+    const W = parseFloat(p.ph.firstChild.style.width) + (p.ph.classList.contains('and') ? 18 : 22);
+    p.ph.style.transform = `scale(${sc})`; p.ph.style.transformOrigin = 'top left';
+    const box = document.createElement('div'); box.style.width = W * sc + 'px'; box.style.height = p.h * sc + 'px'; box.appendChild(p.ph);
+    p.wrap.insertBefore(box, p.wrap.firstChild); st.appendChild(p.wrap);
   });
 }
 document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); draw(); }));
-document.getElementById('land').addEventListener('click', e => { land = !land; e.target.classList.toggle('on', land); draw(); });
 document.getElementById('reload').addEventListener('click', draw);
 addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(draw, 200); });
 draw();
