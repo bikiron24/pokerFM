@@ -13,7 +13,9 @@ There is no game server. The host's browser deals the cards and runs the game, a
 
 ## Run it
 
-It is a static site with no build step. Open `index.html` through any web server, or publish it with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
+It is a static site with no build step. Open `index.html` through any web server, or publish the repository root on any static host with no build command. It works at the root of a domain or in a subfolder.
+
+The home address is `https://pokerfm.club/`. Only two places name it: the link-preview tags at the top of `index.html`, and the allowed sites in `supabase/functions/avatar/index.ts`. Invite links follow whatever address the page is opened from.
 
 To test online play offline, run a local PeerJS server (`npx peer --port 9000`) and open `index.html?peer=127.0.0.1:9000` in two windows.
 
