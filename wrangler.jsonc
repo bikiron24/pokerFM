@@ -1,0 +1,13 @@
+{
+  // Cloudflare serves this folder as a static site. .assetsignore lists what stays off it.
+  "name": "pokerfm",
+  "compatibility_date": "2026-12-17",
+  "main": "cloudflare/music.js",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/music/*"]
+  },
+  // needed for the test copy Cloudflare makes of each pull request; empty means same settings
+  "previews": {}
+}
