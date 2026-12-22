@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Poker FM · players</title>
+<style>
+@font-face{font-family:Satoshi;src:url(fonts/satoshi.woff2) format('woff2');font-weight:300 900}
+:root{--bg:#0e0e10;--s:#191919;--t:#efefef;--t2:#9c9c9c;--line:#2a2a2e;--c:#338ced;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:Satoshi,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px}
+h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:0 auto 0 0}
+.seg{display:flex;background:var(--s);border-radius:999px;padding:4px}
+.seg button{font:inherit;font-weight:700;font-size:14px;color:var(--t2);background:none;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+.seg button.on{background:var(--t);color:#0b0b0c}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.tile{background:var(--s);border-radius:20px;padding:16px 18px}
+.tile b{display:block;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.tile span{color:var(--t2);font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile b{font-size:28px}}
+.card{background:var(--s);border-radius:20px;padding:18px 18px 16px}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:16px;font-weight:900;margin:0 0 2px}
+.card p{margin:0 0 14px;color:var(--t2);font-size:13px;font-weight:500}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:6px 10px;align-items:center;font-size:13px}
+.hb .l{color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .r{display:flex;align-items:center;gap:8px;min-width:0}
+.hb .bar{height:14px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px}
+.hb .v{color:var(--t2);font-weight:700;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);padding-top:8px}
+.cols i{flex:1;background:var(--c);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.cols i:hover,.hb .r:hover .bar{filter:brightness(1.25)}
+.xax{display:flex;justify-content:space-between;color:var(--t2);font-size:12px;margin-top:6px}
+.empty{color:var(--t2);font-size:13px}
+.gate{max-width:360px;margin:16vh auto;text-align:center}
+.gate input{font:inherit;font-size:16px;width:100%;padding:13px 16px;border-radius:999px;border:1px solid var(--line);background:var(--s);color:var(--t);text-align:center;margin:16px 0 10px}
+.gate button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:999px;padding:12px 22px;background:var(--t);color:#0b0b0c;cursor:pointer}
+.err{color:#f0756b;font-size:14px;min-height:20px;margin-top:10px}
+#tipx{position:fixed;pointer-events:none;background:#000;color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;opacity:0;transition:opacity .12s;z-index:9;box-shadow:0 0 0 1px #333}
+small.note{display:block;color:var(--t2);margin-top:18px;font-size:12px}
+</style></head><body>
+<div class="gate" id="gate"><h1>Poker FM players</h1><input id="pass" type="password" placeholder="Passcode" autocomplete="current-password"><button id="go">Open</button><div class="err" id="err"></div></div>
+<main id="app" hidden>
+<header><h1>Poker FM players</h1><div class="seg" id="range"><button data-d="1">Today</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div></header>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+  <div class="card wide"><h2>Players per day</h2><p>People who opened the game (one per browser)</p><div id="perday"></div></div>
+  <div class="card"><h2>Where people drop off</h2><p>Visits that reached each step</p><div id="funnel"></div></div>
+  <div class="card"><h2>Tutorial: how far people read</h2><p>Visits that saw each tip, in order</p><div id="tips"></div></div>
+  <div class="card"><h2>Last thing seen before leaving</h2><p>Where visits ended</p><div id="leave"></div></div>
+  <div class="card"><h2>Skipped the tutorial at</h2><p>Tip on screen when Skip tutorial was tapped</p><div id="skips"></div></div>
+  <div class="card"><h2>Moves people make</h2><p>Your players' own moves, by round</p><div id="acts"></div></div>
+  <div class="card"><h2>Modes</h2><p>Bots, hosting or joining a friend</p><div id="modes"></div></div>
+  <div class="card"><h2>Time zones</h2><p>Rough location, from the browser's time zone</p><div id="tz"></div></div>
+  <div class="card"><h2>Came from</h2><p>Referring site or invite</p><div id="refs"></div></div>
+</div>
+<small class="note">Anonymous: no names, emails or IP addresses are stored. Updates every minute.</small>
+</main>
+<div id="tipx"></div>
+<script>
+const URL = 'https://mamwfijtdktxhisjfoku.supabase.co/rest/v1/rpc/pk_stats', KEY = 'sb_publishable_SDud4BUVHpKXWkBApM2J6Q_N7KLUTmb';
+const $ = id => document.getElementById(id), fmt = n => (n == null ? '–' : Number(n).toLocaleString());
+let days = 7, pass = localStorage.getItem('pk_statspass') || '';
+const TIP = { lot: 'Chip values', given: 'Chips handed out', dealer: 'The dealer', shuffle: 'Shuffle the deck', cards: 'Deal the cards', hole: 'Your two cards', middle: 'Cards in the middle', board: 'The board', sb: 'Small blind', bb: 'Big blind', move: 'Your first move', pot: 'The pot', flop: 'The flop', turn: 'The turn', river: 'The river', show: 'Showdown', pause: 'Pause button' };
+const nice = s => { if (!s) return '?'; if (s.startsWith('tip:')) return 'Tip: ' + (TIP[s.slice(4)] || s.slice(4)); return s.replace(/^hand (\d+)/, 'Hand $1').replace(/@/, ' · ').replace(/^(\w)/, m => m.toUpperCase()); };
+const tipx = $('tipx');
+function hover(el, text) { el.addEventListener('pointermove', e => { tipx.textContent = text; tipx.style.opacity = 1; tipx.style.left = Math.min(innerWidth - tipx.offsetWidth - 8, e.clientX + 12) + 'px'; tipx.style.top = (e.clientY - 38) + 'px'; }); el.addEventListener('pointerleave', () => tipx.style.opacity = 0); }
+function hbars(id, rows, total) {
+  const host = $(id); host.innerHTML = '';
+  if (!rows.length) { host.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const max = Math.max(1, ...rows.map(r => r[1])), wrap = document.createElement('div'); wrap.className = 'hb';
+  rows.forEach(([label, v]) => {
+    const l = document.createElement('div'); l.className = 'l'; l.textContent = label;
+    const r = document.createElement('div'); r.className = 'r';
+    const b = document.createElement('div'); b.className = 'bar'; b.style.width = (v / max * 78) + '%';
+    const t = document.createElement('div'); t.className = 'v'; t.textContent = fmt(v) + (total ? ' · ' + Math.round(v / total * 100) + '%' : '');
+    r.append(b, t); hover(r, label + ': ' + t.textContent); wrap.append(l, r);
+  });
+  host.appendChild(wrap);
+}
+function render(s) {
+  const T = [[fmt(s.players), 'players'], [fmt(s.visits), 'visits'], [s.players ? Math.round(s.mobile / s.players * 100) + '%' : '–', 'on phones'], [fmt(s.returning), 'came back another day'], [s.avgMinutes == null ? '–' : s.avgMinutes + ' min', 'average visit'], [s.avgHands == null ? '–' : s.avgHands, 'hands per game'], [s.think == null ? '–' : s.think + ' s', 'to make a move'], [fmt(s.timeouts), 'ran out of time']];
+  $('tiles').innerHTML = ''; T.forEach(([b, t]) => { const d = document.createElement('div'); d.className = 'tile'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = b; d.lastChild.textContent = t; $('tiles').appendChild(d); });
+  // per day, filling empty days
+  const pd = $('perday'); pd.innerHTML = ''; const map = {}; (s.perday || []).forEach(d => map[d.day] = d);
+  const n = days, out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); out.push(map[d] || { day: d, players: 0, visits: 0, hands: 0 }); }
+  const max = Math.max(1, ...out.map(d => d.players)), cols = document.createElement('div'); cols.className = 'cols';
+  out.forEach(d => { const i = document.createElement('i'); i.style.height = (d.players / max * 100) + '%'; hover(i, new Date(d.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ': ' + d.players + ' players, ' + d.visits + ' visits, ' + d.hands + ' hands'); cols.appendChild(i); });
+  const x = document.createElement('div'); x.className = 'xax'; x.innerHTML = '<span></span><span></span>';
+  const lab = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); x.firstChild.textContent = lab(out[0].day); x.lastChild.textContent = n === 1 ? 'Today' : lab(out[out.length - 1].day);
+  pd.append(cols, x);
+  const f = s.funnel || [], top = f[0] ? f[0].visits : 0;
+  hbars('funnel', f.map(r => [r.step, r.visits]), top);
+  hbars('tips', (s.tips || []).map(r => [TIP[r.tip] || r.tip, r.seen]), s.funnel && s.funnel[2] ? Math.max(s.funnel[2].visits, ...(s.tips || []).map(t => t.seen)) : 0);
+  hbars('leave', (s.lastStep || []).map(r => [nice(r.step), r.left]));
+  hbars('skips', (s.skips || []).map(r => [nice(r.at), r.count]));
+  hbars('acts', Object.entries(s.actions || {}).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => [nice(k), v]));
+  hbars('modes', Object.entries(s.modes || {}).map(([k, v]) => [{ bots: 'Play with bots', host: 'Host a game', join: 'Join a friend' }[k] || k, v]));
+  hbars('tz', (s.countries || []).map(r => [r.tz || '?', r.players]));
+  hbars('refs', (s.refs || []).map(r => [r.from === 'invite' ? 'Invite link' : r.from, r.visits]));
+}
+async function load() {
+  $('err').textContent = '';
+  try {
+    const r = await fetch(URL, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pass, days }, new URLSearchParams(location.search).has('test') ? { test: true } : {})) });
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 401 || r.status === 404 ? 'Wrong passcode' : 'Could not load (' + r.status + ')');
+    const s = await r.json(); localStorage.setItem('pk_statspass', pass); $('gate').hidden = true; $('app').hidden = false; render(s);
+  } catch (e) { $('gate').hidden = false; $('app').hidden = true; $('err').textContent = e.message === 'Failed to fetch' ? 'Could not reach the server' : e.message; }
+}
+$('go').onclick = () => { pass = $('pass').value.trim(); load(); };
+$('pass').onkeydown = e => { if (e.key === 'Enter') $('go').onclick(); };
+document.querySelectorAll('#range button').forEach(b => b.onclick = () => { days = +b.dataset.d; document.querySelectorAll('#range button').forEach(x => x.classList.toggle('on', x === b)); load(); });
+if (pass) load();
+setInterval(() => { if (!$('app').hidden && !document.hidden) load(); }, 60000);
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poker FM · phone preview</title>
+<style>
+@font-face{font-family:Satoshi;src:url(fonts/satoshi.woff2) format('woff2');font-weight:300 900}
+html,body{margin:0;background:#0b0b0c;color:#fff;font-family:Satoshi,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px}
+h1{font-size:20px;font-weight:900;margin:0 12px 0 0;letter-spacing:-.02em}
+button{font:inherit;font-weight:700;font-size:14px;color:#fff;background:#1d1d21;border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+button.on{background:#fff;color:#0b0b0c}
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:8px 20px 40px;flex-wrap:wrap}
+.dev{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dev small{color:#9a9aa3;font-weight:600}
+.frame{background:#000;border-radius:52px;padding:12px;box-shadow:0 0 0 2px #2a2a30,0 30px 60px -20px rgba(0,0,0,.8)}
+.frame iframe{display:block;border:0;border-radius:40px;background:#111}
+.frame.and{border-radius:34px}.frame.and iframe{border-radius:24px}
+</style></head><body>
+<header><h1>Phone preview</h1>
+<button data-d="iphone" class="on">iPhone 15</button><button data-d="se">iPhone SE</button><button data-d="android">Android</button><button data-d="all">All three</button><button id="land">Landscape</button><button id="reload">Restart</button></header>
+<div class="stage" id="stage"></div>
+<script>
+// Real browser viewport sizes (address bar and toolbar taken off)
+const D = { iphone: ['iPhone 15 · Safari', 393, 659, ''], se: ['iPhone SE · Safari', 375, 553, ''], android: ['Pixel 8 · Chrome', 412, 780, 'and'] };
+let cur = 'iphone', land = false;
+function draw() {
+  const st = document.getElementById('stage'); st.innerHTML = '';
+  (cur === 'all' ? Object.keys(D) : [cur]).forEach(k => {
+    const [name, w, h, cls] = D[k], W = land ? h : w, H = land ? w : h;
+    const avail = innerHeight - 140, sc = Math.min(1, avail / (H + 24));
+    const d = document.createElement('div'); d.className = 'dev';
+    const f = document.createElement('div'); f.className = 'frame ' + cls;
+    f.style.cssText = `transform:scale(${sc});transform-origin:top center;margin-bottom:${(H + 24) * (sc - 1)}px`;
+    const i = document.createElement('iframe'); i.src = 'index.html'; i.width = W; i.height = H; i.allow = 'autoplay';
+    f.appendChild(i); d.appendChild(f);
+    const s = document.createElement('small'); s.textContent = name + ' · ' + W + '×' + H; d.appendChild(s);
+    st.appendChild(d);
+  });
+}
+document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); draw(); }));
+document.getElementById('land').addEventListener('click', e => { land = !land; e.target.classList.toggle('on', land); draw(); });
+document.getElementById('reload').addEventListener('click', draw);
+addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(draw, 200); });
+draw();
+</script></body></html>

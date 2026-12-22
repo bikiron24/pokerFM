@@ -136,7 +136,7 @@ html,body{overflow-x:clip} /* hidden chip stacks on phones must not make the pag
 .card.dim{opacity:.35;transition:opacity .4s}
 .card.win{transform:translateY(-6px);transition:transform .4s var(--spring)}
 .seat{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .4s}
-.seat.out,.seat.folded{opacity:.32}
+.seat.out .av img.face,.seat.folded .av img.face,.seat.out .av svg,.seat.folded .av svg{filter:grayscale(1) brightness(.42) contrast(.9)}.seat.out .bank,.seat.folded .bank{filter:grayscale(1) brightness(.5)}.seat.out .nm,.seat.folded .nm,.seat.out .st,.seat.folded .st{opacity:.4}
 .av{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--on);display:grid;place-items:center;position:relative;isolation:isolate;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
 .bot .av,.me .av{background:transparent;width:calc(56px * var(--u));height:calc(56px * var(--u))}
 .av img.face{width:calc(70px * var(--u));height:calc(70px * var(--u));margin:calc(-8px * var(--u)) calc(-7px * var(--u)) calc(-6px * var(--u));pointer-events:none;-webkit-user-drag:none}
@@ -407,7 +407,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pgrid button:hover img{transform:scale(1.25)}
 .pgrid button:hover{z-index:20!important}
 .pgrid button.on{box-shadow:0 0 0 1.5px rgba(11,11,12,.18);background:var(--soft)}
-@media (max-width:560px){.ibox{gap:18px}.ibox h1{font-size:44px}.pgrid{width:min(520px,100vw,calc(100dvh - 262px));margin:-30px 0}}
+@media (max-width:560px){.ibox{gap:18px}.intro .ibox h1{font-size:44px}.intro .ibox{padding-top:34px}.pgrid{width:min(520px,100vw,calc(100dvh - 262px));margin:-30px 0}}
 @media (max-width:560px) and (max-height:600px){.intro .ibox h1{font-size:40px}.intro .ibox{gap:14px;padding-top:40px}}
 .intro{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;transition:opacity .6s var(--ease),visibility .6s}
 .intro.gone{opacity:0;visibility:hidden}
@@ -497,7 +497,7 @@ html.c4 .card.sd{color:#1f6fe5}html.c4 .card.sc{color:#178a4c}
 html.c4 .card.sd.dim{color:#bcd3f7}html.c4 .card.sc.dim{color:#b7dcc7}
 html.dark .guide.pinned{box-shadow:-1px 0 0 var(--line)}
 html.dark .card{box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 16px -8px rgba(0,0,0,.6)}
-html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#2a8656 0%,#267d4e 100%);box-shadow:0 0 0 9px #1a5134,0 14px 30px -16px rgba(0,0,0,.6)}
+html.dark .felt{background:radial-gradient(130% 130% at 50% 45%,#288050 0%,#237347 100%);box-shadow:0 0 0 9px #1a5134,0 14px 30px -16px rgba(0,0,0,.6)}
 /* phones: nothing cropped (Dec 21) */
 @media (max-width:760px){
   .guide{top:calc(72px + env(safe-area-inset-top));max-height:none}
@@ -545,6 +545,56 @@ html.fitT .presets button{height:calc(34px * var(--u));border-radius:calc(17px *
 html.fitT .amt output{font-size:calc(24px * var(--u))}
 html.fitT #skipT{height:calc(44px * var(--u));border-radius:calc(22px * var(--u));font-size:calc(15px * var(--u));padding:0 calc(18px * var(--u))}
 html.fitT .bookbtn{width:calc(52px * var(--u));height:calc(52px * var(--u))}
+/* showdown spotlight: the five winning cards and the hand's name (Dec 22) */
+.spot{position:absolute;left:50%;top:50%;z-index:9;transform:translate(-50%,-50%) scale(.92);opacity:0;display:flex;flex-direction:column;align-items:center;gap:calc(8px * var(--u));padding:calc(16px * var(--u)) calc(22px * var(--u)) calc(18px * var(--u));border-radius:calc(28px * var(--u));background:rgba(12,13,15,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.45);pointer-events:none;text-align:center;transition:opacity .25s,transform .45s var(--spring);white-space:nowrap}
+.spot.on{opacity:1;transform:translate(-50%,-50%)}
+.spot small{font-weight:800;font-size:calc(13px * var(--u));color:rgba(255,255,255,.72)}
+.spot .h{font-weight:900;font-size:calc(24px * var(--u));letter-spacing:-.02em;line-height:1.1}
+.spot .why{font-weight:600;font-size:calc(13px * var(--u));color:rgba(255,255,255,.66)}
+.spot .cards{display:flex;gap:calc(6px * var(--u));--cw:calc(var(--cb) * 1.12);margin:calc(6px * var(--u)) 0 calc(2px * var(--u))}
+.spot .cards .card{box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
+/* no pills on the table (Dec 22): plain text, white on the felt; light mode keeps dark ink for seat text off the felt */
+.felt{background:radial-gradient(130% 130% at 50% 45%,#288050 0%,#237347 100%)}
+html.dark .table .seat .st{color:#fff}
+html.dark .merr,html.dark #merr{color:#f0756b}
+.table .pot,.table .bet,.table .bank .amt{background:none!important;box-shadow:none!important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.table .pot{font-size:calc(20px * var(--u))}
+.table .seat .nm{background:none;padding:0}
+.table .seat .st{background:none;margin-top:0;padding-top:2px;font-weight:600}
+.table .dtag,.table .tag{background:none!important;box-shadow:none!important}
+.table .tag:not(.light){font-weight:900}
+html:not(.dark) .table .tag:not(.light){color:#0b0b0c}
+html:not(.dark) .table .dtag,html:not(.dark) .table .tag.light{color:#2a2a30}
+/* light mode: seats can sit on the felt, so names and stacks keep a white label for contrast */
+html:not(.dark) .table .seat .nm{background:var(--card);padding:3px 9px 2px;color:#0b0b0c}
+html:not(.dark) .table .seat .st{background:var(--card);padding:1px 9px 3px;margin-top:-3px;color:#4a4a52}
+html:not(.dark) .seat.out .av img.face,html:not(.dark) .seat.folded .av img.face{filter:grayscale(1) contrast(.5) brightness(1.3)}
+html.dark .table .tag:not(.light){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.spot .sfaces{display:flex;justify-content:center;margin:0 0 calc(2px * var(--u))}
+.spot .sfaces img{width:calc(56px * var(--u));height:calc(56px * var(--u));filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.spot .sfaces img+img{margin-left:calc(-14px * var(--u))}
+.spot{padding-top:calc(10px * var(--u))}
+.seat.winning .av{border-radius:50%;box-shadow:0 0 0 calc(3px * var(--u)) #f6c544,0 0 calc(26px * var(--u)) rgba(246,197,68,.7);animation:wglow 1.2s ease-in-out infinite alternate}
+@keyframes wglow{from{box-shadow:0 0 0 calc(3px * var(--u)) #f6c544,0 0 calc(14px * var(--u)) rgba(246,197,68,.45)}to{box-shadow:0 0 0 calc(3px * var(--u)) #f6c544,0 0 calc(30px * var(--u)) rgba(246,197,68,.85)}}
+.seat.winning .nm{color:#f6c544!important}html:not(.dark) .seat.winning .nm{color:#9a6a00!important}
+.card.sh{padding:0;justify-content:center}
+.card b{text-indent:.012em;display:block;text-align:center}
+.card b.k{text-indent:-.05em}.card b.j{text-indent:.04em}
+.card b.t{letter-spacing:-.09em;text-indent:.01em;font-size:calc(var(--cw)*.42)}
+.tring{position:absolute;inset:calc(-7px * var(--u));pointer-events:none;transition:opacity .25s}
+.tring svg{position:absolute;inset:0;z-index:-1}
+.tring.gone{opacity:0}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring circle{fill:none;stroke-width:7}
+.tring .bg{stroke:rgba(255,255,255,.14)}
+html:not(.dark) .tring .bg{stroke:rgba(0,0,0,.1)}
+.tring .fg{stroke:#2f7bff;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .1s linear,stroke .3s}
+html.dark .tring .fg{stroke:#fff}
+.tring.low .fg{stroke:#f6c544!important}
+.tring b{position:absolute;right:calc(-6px * var(--u));bottom:calc(-4px * var(--u));min-width:calc(22px * var(--u));height:calc(22px * var(--u));border-radius:50%;display:grid;place-items:center;font-size:calc(12px * var(--u));font-weight:900;background:#0b0b0c;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5}
+.tring b:empty{display:none}
+.tring.low b{background:#f6c544;color:#0b0b0c}
 </style>
 </head>
 <body>
@@ -650,7 +700,7 @@ html.fitT .bookbtn{width:calc(52px * var(--u));height:calc(52px * var(--u))}
   </div>
 </div>
 <script src="engine.js"></script>
-<script src="sfx.js?v=5"></script>
+<script src="sfx.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SUIT = {
@@ -777,7 +827,7 @@ function cardEl(c) {
   const e = document.createElement('div');
   if (!c) { e.className = 'card back'; return e; }
   e.className = 'card s' + c.s + (c.s === 'h' || c.s === 'd' ? ' red' : '');
-  e.innerHTML = '<b>' + Poker.RANK_NAME[c.r] + '</b>' + SUIT[c.s];
+  e.innerHTML = '<b' + (c.r === 10 ? ' class="t"' : c.r === 13 ? ' class="k"' : c.r === 11 ? ' class="j"' : '') + '>' + Poker.RANK_NAME[c.r] + '</b>' + SUIT[c.s];
   e.dataset.k = Poker.cardStr(c);
   return e;
 }
@@ -877,7 +927,7 @@ function showTag(i) {
   t.classList.toggle('light', p.last.type === 'sb' || p.last.type === 'bb' || p.last.type === 'check');
   t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
 }
-function clearTags() { seats.forEach(s => { s.querySelector('.tag').classList.remove('on'); s.classList.remove('winning'); }); }
+function clearTags() { ttStop(); seats.forEach(s => { s.querySelector('.tag').classList.remove('on'); s.classList.remove('winning'); }); }
 function renderHand() {
   guideNow();
   const me = g.players[0], h = seats[0].querySelector('.hand');
@@ -974,6 +1024,33 @@ function clearCards() {
   });
 }
 
+
+/* ---------- 20 second turn timer ---------- */
+const TURN_MS = 20000;
+const TT = { i: -1, left: 0, last: 0, iv: 0, el: null, sec: 0 };
+function ttHeld() { const gd = $('guide'); return paused || $('tip').classList.contains('on') || (gd.classList.contains('open') && !gd.classList.contains('pinned')) || $('teach').classList.contains('on'); }
+function ttStart(i) {
+  ttStop(); if (!seats[i]) return;
+  const av = seats[i].querySelector('.av'); if (!av) return;
+  const el = document.createElement('div'); el.className = 'tring';
+  el.innerHTML = '<svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="100"/></svg><b></b>';
+  av.appendChild(el);
+  Object.assign(TT, { i, left: TURN_MS, last: performance.now(), el, sec: 0 });
+  TT.iv = setInterval(ttTick, 100); ttTick();
+}
+function ttTick() {
+  const now = performance.now(), dt = now - TT.last; TT.last = now;
+  if (!ttHeld()) TT.left = Math.max(0, TT.left - dt);
+  const f = TT.left / TURN_MS, sec = Math.ceil(TT.left / 1000), el = TT.el; if (!el) return;
+  el.querySelector('.fg').style.strokeDashoffset = (100 - f * 100).toFixed(2);
+  el.classList.toggle('low', sec <= 5);
+  el.querySelector('b').textContent = sec <= 10 ? sec : '';
+  if (sec !== TT.sec) { TT.sec = sec; if (TT.i === 0 && sec <= 5 && sec > 0 && pending) { sfx('tick', { rate: 1.2 }); if (sec <= 3) buzz(12); } }
+  if (TT.left <= 0 && TT.i === 0 && pending && !paused) {
+    const L = g.legal(0); ttStop(); srSay('Time is up.'); finishTurn({ type: L.canCheck ? 'check' : 'fold' });
+  }
+}
+function ttStop() { clearInterval(TT.iv); TT.iv = 0; if (TT.el) { const e = TT.el; e.classList.add('gone'); setTimeout(() => e.remove(), 250); } TT.el = null; TT.i = -1; }
 /* ---------- user input ---------- */
 let pending = null, armed = false;
 const srSay = t => { const e = $('sr'); if (e) { e.textContent = ''; setTimeout(() => { e.textContent = t; }, 60); } };
@@ -1670,6 +1747,7 @@ async function playHand() {
     }
     const i = g.toAct;
     renderAll();
+    ttStart(i);
     if (NET) {
       const a = await NET.turn(i);
       try { g.act(i, a); } catch (e) { g.act(i, { type: g.legal(i).canCheck ? 'check' : 'fold' }); }
@@ -1687,6 +1765,7 @@ async function playHand() {
       seats[i].classList.remove('think');
       g.act(i, a);
     }
+    ttStop();
     showTag(i); renderAll(); if (faceCtl[i]) faceCtl[i].nod();
     if (i !== 0 || performance.now() - pressedAt > 2500) actSfx((g.players[i].last || {}).type);
     if (g.players[i].folded && i !== 0) await anim(seats[i].querySelector('.hole'), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 300, fill: 'forwards' });
@@ -1704,13 +1783,13 @@ async function playHand() {
     const winners = [...new Set(R.pots.flatMap(p => p.refund && R.pots.length > 1 ? [] : p.winners))];
     await flipBots(winners);
     highlightWinners(R);
-    await wait(700);
+    await spotlight(R);
   }
   { const ws = [...new Set(R.pots.flatMap(p => p.winners))]; if (ws.length) srSay(ws.map(w => NAMES[w]).join(' and ') + (ws.length > 1 || ws[0] === 0 ? ' win' : ' wins') + (R.showdown && g.players[ws[0]].hole.length ? ' with ' + String(Poker.describe(g.players[ws[0]].hole.concat(g.board)) || '').toLowerCase() : '') + '.'); }
   const iWon = R.pots.some(p => p.winners.includes(0) && !(p.refund && R.pots.length > 1));
   if (iWon) buzz([30, 60, 30, 60, 70]);
   const myPot = R.awards[0] || 0, wasIn = !g.players[0].folded && !g.players[0].out;
-  sfx.at(iWon ? (myPot >= 20 * g.bb ? 'bigwin' : 'win') : 'rake', 250);
+  if (iWon) { sfx.at('jackpot', 150); confetti(3000); } else sfx.at('rake', 250);
   if (!iWon && wasIn && R.showdown) sfx.at('lose', 700);
   // award
   $('potN').textContent = fmt(g.pot()); $('potS').innerHTML = chips(g.pot());
@@ -1719,13 +1798,16 @@ async function playHand() {
   const pr = $('pot').getBoundingClientRect();
   const potCols = DENOM.filter(([v]) => g.pot() >= v).map(x => x[1]);
   await Promise.all(winners.map(id => {
-    const tr = (banks[id].classList.contains('hide') ? seats[id].querySelector('.av') : banks[id]).getBoundingClientRect();
-    const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2, fx = pr.left + 16, fy = pr.top + pr.height / 2;
+    const bh = banks[id].classList.contains('hide') || getComputedStyle(banks[id]).visibility === 'hidden';
+    const tr = (bh ? seats[id].querySelector('.av') : banks[id]).getBoundingClientRect();
+    const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2, fx = pr.left + pr.width / 2, fy = pr.top + pr.height / 2;
     return Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(k => {
       const c = document.createElement('div'); c.innerHTML = chipI(potCols[k % potCols.length] || '#e5352b'); const el = c.firstChild;
       Object.assign(el.style, { position: 'fixed', left: fx - 11 + 'px', top: fy - 8 + 'px', zIndex: 12, '--s': '22px' });
       document.body.appendChild(el);
-      const mx = (tx - fx) / 2, my = (ty - fy) / 2 - 60;
+      // fly straight at the winner with a slight curve (no detour upwards)
+      const dx = tx - fx, dy = ty - fy, d = Math.hypot(dx, dy) || 1, bend = (k % 2 ? 1 : -1) * Math.min(40, d * .12);
+      const mx = dx / 2 - dy / d * bend, my = dy / 2 + dx / d * bend;
       return anim(el, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${mx}px,${my}px) scale(1.15)`, opacity: 1, offset: .5 }, { transform: `translate(${tx - fx}px,${ty - fy}px) scale(.9)`, opacity: .9 }], { duration: 760, delay: k * 80, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })
         .then(() => { el.remove(); anim(banks[id], [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 260 }); });
     }));
@@ -1738,10 +1820,56 @@ async function playHand() {
   });
   renderAll();
   if (R.showdown) { const w = winners[0], pw = R.pots.find(p => p.winners.includes(w)); await tipOnce('show', w === 0 ? seats[0].querySelector('.who') : seats[w], { w, hand: (pw && pw.hand) || g.players[w].best.name }); }
-  await wait(R.showdown ? 2200 : 1300);
+  await wait(iWon ? 2600 : R.showdown ? 2200 : 1300);
   await clearCards();
   if (g.handNo === 1 || (g.handNo === 2 && !seen.has('pause'))) await tipOnce('pause', $('pauseBtn'));
   return true;
+}
+const HAND_WHY = ['The highest card plays when nobody has more', 'Two cards of the same rank', 'Two different pairs', 'Three cards of the same rank', 'Five cards in a row', 'Five cards of one suit', 'Three of a kind plus a pair', 'Four cards of the same rank', 'Five in a row, all one suit'];
+function orderBest(cards, sc) {
+  const cnt = {}; cards.forEach(c => cnt[c.r] = (cnt[c.r] || 0) + 1);
+  const wheel = (sc[0] === 4 || sc[0] === 8) && sc[1] === 5, val = c => (wheel && c.r === 14 ? 1 : c.r);
+  return cards.slice().sort((a, b) => (cnt[b.r] - cnt[a.r]) || (val(b) - val(a)));
+}
+async function spotlight(R) {
+  const pot = R.pots.find(p => !p.refund) || R.pots[0]; if (!pot) return;
+  const w = pot.winners[0], best = g.players[w] && g.players[w].best; if (!best || !best.cards) return;
+  const el = document.createElement('div'); el.className = 'spot';
+  const who = pot.winners.length > 1 ? 'Split pot · ' + pot.winners.map(i => NAMES[i]).join(' & ') : (w === 0 ? 'You win' : NAMES[w] + ' wins');
+  const sc = best.score, why = sc[0] === 8 && sc[1] === 14 ? 'A, K, Q, J, 10, all one suit' : HAND_WHY[sc[0]];
+  el.innerHTML = '<small></small><div class="h"></div><div class="cards"></div><div class="why"></div>';
+  el.querySelector('small').textContent = who;
+  pot.winners.forEach(i => seats[i].classList.add('winning'));
+  { const f = document.createElement('div'); f.className = 'sfaces'; pot.winners.forEach(i => { const im = seats[i].querySelector('.av img.face'); if (im) { const c = im.cloneNode(); c.className = ''; c.alt = ''; f.appendChild(c); } }); if (f.children.length) el.prepend(f); } el.querySelector('.h').textContent = best.name; el.querySelector('.why').textContent = why;
+  const row = el.querySelector('.cards'); orderBest(best.cards, sc).forEach(c => row.appendChild(cardEl(c)));
+  $('table').appendChild(el); void el.offsetWidth; el.classList.add('on');
+  [...row.children].forEach((c, k) => anim(c, [{ transform: 'translateY(14px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 80 + k * 70, easing: 'cubic-bezier(.3,1.4,.5,1)' }));
+  await wait(2000);
+  el.classList.remove('on'); setTimeout(() => el.remove(), 350); await wait(250);
+}
+function confetti(ms = 3000) {
+  if (reduce) return;
+  const cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const COL = ['#f6c544', '#ffd966', '#e5352b', '#2fae66', '#7b5cff', '#ffffff', '#ff8fb1'], P = [], sz = Math.max(1, Math.min(1.6, W / 900));
+  const shoot = (x0, y0, dir, n) => { for (let k = 0; k < n; k++) { const a = dir + (Math.random() - .5) * .9, v = (9 + Math.random() * 9) * Math.sqrt(H / 800);
+    const coin = Math.random() < .22; P.push({ x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, t: Math.random() * 6.28, vt: .08 + Math.random() * .12, w: (coin ? 9 : 6 + Math.random() * 5) * sz, h: (coin ? 9 : 10 + Math.random() * 6) * sz, c: coin ? '#f6c544' : COL[k % COL.length], coin }); } };
+  shoot(0, H * .95, -Math.PI / 3, 90); shoot(W, H * .95, -Math.PI * 2 / 3, 90);
+  setTimeout(() => { for (let k = 0; k < 70; k++) P.push({ x: Math.random() * W, y: -20 - Math.random() * 120, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 2, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2, t: Math.random() * 6.28, vt: .1, w: (6 + Math.random() * 5) * sz, h: (10 + Math.random() * 6) * sz, c: COL[k % COL.length], coin: Math.random() < .2 }); }, 350);
+  const t0 = performance.now();
+  const step = now => {
+    const e = now - t0; x.clearRect(0, 0, W, H); x.globalAlpha = e > ms - 500 ? Math.max(0, (ms - e) / 500) : 1;
+    for (const p of P) {
+      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(p.t) * .6; p.y += p.vy; p.r += p.vr; p.t += p.vt;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); const s = Math.cos(p.t);
+      if (p.coin) { x.scale(Math.abs(s) * .9 + .1, 1); x.fillStyle = '#e0a82e'; x.beginPath(); x.arc(0, 0, p.w, 0, 6.29); x.fill(); x.fillStyle = '#ffd966'; x.beginPath(); x.arc(0, 0, p.w * .72, 0, 6.29); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(-p.w * .25, -p.w * .5, p.w * .16, p.w * .5); }
+      else { x.scale(1, s); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      x.restore();
+    }
+    if (e < ms) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
 }
 function highlightWinners(R) {
   const win = new Set(); R.pots.forEach(p => { if (!p.refund || R.pots.length === 1) p.winners.forEach(id => (g.players[id].best.cards || []).forEach(c => win.add(Poker.cardStr(c)))); });
@@ -1749,7 +1877,7 @@ function highlightWinners(R) {
     const key = el.dataset.k; if (!key) return;
     el.classList.add(win.has(key) ? 'win' : 'dim');
   });
-  setTimeout(() => document.querySelectorAll('.card.dim,.card.win').forEach(el => el.classList.remove('dim', 'win')), 2600);
+  setTimeout(() => document.querySelectorAll('.card.dim,.card.win').forEach(el => el.classList.remove('dim', 'win')), 3600);
 }
 async function loop() {
   for (;;) {
@@ -2122,5 +2250,6 @@ $('play').onclick = async () => {
 </script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="online.js"></script>
+<script src="track.js?v=1"></script>
 </body>
 </html>

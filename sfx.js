@@ -1,11 +1,11 @@
 /* Poker FM sound effects: short clips made with ElevenLabs, played through WebAudio.
    Clips load after the first tap (browsers block sound until then). Missing clips fall back to a tiny synth blip. */
 (function (root) {
-  const NAMES = ['deal', 'shuffle', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'pick', 'whoosh', 'flip', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page'];
+  const NAMES = ['deal', 'shuffle', 'check', 'fold', 'turn', 'win', 'chat', 'join', 'pick', 'whoosh', 'flip', 'reveal', 'lose', 'bigwin', 'start', 'tick', 'bell', 'page', 'jackpot'];
   /* chips clinking (bets, calls, raises, all-in, pot sweep) is switched off everywhere: he asked to remove the coin sounds */
   const OFF = new Set(['chips', 'rake', 'raise', 'allin', 'tap']);
   /* kept soft on purpose: he asked for gentle, delightful sounds, nothing harsh */
-  const VOL = { deal: .4, shuffle: .45, chips: .42, rake: .45, check: .45, fold: .35, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .42, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .6, tick: .22, bell: .5, page: .8 };
+  const VOL = { deal: .55, shuffle: .6, chips: .42, rake: .45, check: .5, fold: .5, turn: .4, tap: .15, win: .5, chat: .35, join: .4, allin: .5, pick: .55, whoosh: .3, flip: .5, raise: .48, reveal: .42, lose: .38, bigwin: .5, start: .6, tick: .22, bell: .5, page: .8, jackpot: .6 };
   let ctx = null, master = null, on = true;
   const buf = {}, last = {};
   try { on = localStorage.getItem('pfm.sound') !== '0'; } catch (e) {}
@@ -19,7 +19,7 @@
     const cmp = ctx.createDynamicsCompressor(); cmp.threshold.value = -24; cmp.knee.value = 18; cmp.ratio.value = 3; cmp.attack.value = .004; cmp.release.value = .2;
     master.connect(lp); lp.connect(cmp); cmp.connect(ctx.destination);
     unlock(); if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=4').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
+    NAMES.forEach(n => fetch('sfx/' + n + '.mp3?v=5').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {}));
   }
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => root.addEventListener(ev, init, { capture: true, passive: true }));
   function blip(n) {
